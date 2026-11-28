@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
+<script src="sync.js?v=50"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -21,6 +22,20 @@
 </div></header>
 
 <main>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabList" class="tab">🏭 Üreticiler</button>
+    <button role="tab" id="tabCmp" class="tab">📊 Karşılaştırma</button>
+  </div>
+  <section id="cmpView" hidden>
+    <div class="filters">
+      <select id="cmpMetal"><option value="">Tüm metaller</option><option value="bakir">Bakır</option><option value="aluminyum">Alüminyum</option></select>
+      <select id="cmpSort"><option value="lme">Sırala: en ucuz (LME %)</option><option value="rating">Sırala: puan</option><option value="cap">Sırala: kapasite</option></select>
+      <button id="xlsx" class="primary">⬇️ Excel indir</button>
+    </div>
+    <p class="meta" id="cmpCount"></p>
+    <div id="cmpList"></div>
+  </section>
+  <div id="listView">
   <details class="section wa-top" open>
     <summary><b>💬 WhatsApp konuşması</b> <span class="meta">– 1. mesaj karttaki düğmeyle hazır gider, 2. ve 3.'yü buradan kopyala</span></summary>
     <div id="pwMsgs"></div>
@@ -38,12 +53,12 @@
   </div>
   <p class="meta" id="count"></p>
   <div id="list"></div>
+  </div>
 </main>
 <footer>Ürün ve iletişim bilgileri firmaların kendi sitelerinden (Kasım 2026). Haritadaki konumlar yaklaşıktır; “Yol tarifi” firmayı adıyla arar.</footer>
 
-<script src="sync.js?v=48"></script>
-<script src="data.js?v=48"></script>
-<script src="common.js?v=48"></script>
+<script src="data.js?v=50"></script>
+<script src="common.js?v=50"></script>
 <script>
 const visits = lsGet("valmeto-visits", {});
 const R = refs();
@@ -109,7 +124,80 @@ document.getElementById("csv").onclick = () => {
   const csv = "﻿" + [head, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "misir-ureticiler.csv"; a.click();
 };
+
+const $ = id => document.getElementById(id);
+// ---- Karşılaştırma (Ziyaret Formu'nda doldurulan veriler) ----
+const PUNIT = { egpkg: "EGP/kg", egpt: "EGP/t", usdt: "$/t", usdkg: "$/kg", lmepct: "% LME", lmeplus: "$ LME üstü" };
+function vName(id) { const f = FACTORIES.find(x => x.id === id); return f ? f.name.split(" – ")[0] : (visits[id]?.customName || "Diğer fabrika"); }
+function vRef(v) { return v.metal === "aluminyum" ? R.al : R.cu; }
+function vUsd(v) {
+  const x = parseFloat(v.priceVal); if (!x) return null; const ref = vRef(v);
+  return { egpkg: x / R.fx * 1000, egpt: x / R.fx, usdt: x, usdkg: x * 1000, lmepct: ref * x / 100, lmeplus: ref + x }[v.priceUnit] ?? null;
+}
+function cmpRows() {
+  const m = $("cmpMetal").value, sort = $("cmpSort").value;
+  const rows = Object.entries(visits).filter(([id, v]) => v && (v.priceVal || v.products?.length || v.person || v.notes || v.purity) && (!m || (v.metal || "bakir") === m))
+    .map(([id, v]) => { const p = vUsd(v), ref = vRef(v); return { id, v, p, pct: p ? p / ref * 100 : null }; });
+  const key = { lme: r => r.pct ?? 1e9, rating: r => -(+r.v.rating || 0), cap: r => -(+r.v.capacity || 0) }[sort];
+  return rows.sort((a, b) => key(a) - key(b));
+}
+const fmtN = n => Math.round(n).toLocaleString("tr-TR");
+function renderCmp() {
+  const rows = cmpRows();
+  $("cmpCount").textContent = rows.length ? `${rows.length} fabrika · fiyatlar LME ${fmtN(R.cu)} $/t (bakır), ${fmtN(R.al)} $/t (alüminyum), 1 $ = ${R.fx} EGP ile hesaplandı` : "";
+  if (!rows.length) { $("cmpList").innerHTML = `<div class="section empty">Henüz doldurulmuş ziyaret formu yok.<br><a href="ziyaret.html">📝 Ziyaret Formu'nu aç</a></div>`; return; }
+  const best = rows.find(r => r.pct)?.pct;
+  const kv = (l, x) => x ? `<dt>${l}</dt><dd>${esc(x)}</dd>` : "";
+  $("cmpList").innerHTML = '<div class="cmp-grid">' + rows.map((r, i) => { const v = r.v;
+    return `<article class="cmpcard${r.pct && r.pct === best ? " best" : ""}">
+      <header><span class="rank">${i + 1}</span><div><h3>${esc(vName(r.id))}</h3><div class="meta">${METAL_LABEL[v.metal] || "Bakır"}${v.date ? " · " + v.date.split("-").reverse().join(".") : ""}${v.rating ? " · " + "⭐".repeat(+v.rating) : ""}</div></div></header>
+      <div class="price">${r.p ? `<b>${fmtN(r.p)} $/t</b><span class="pct">LME %${r.pct.toFixed(1)}</span>` : `<span class="meta">Fiyat girilmedi</span>`}</div>
+      <dl class="kv">${kv("Teklif", v.priceVal && `${v.priceVal} ${PUNIT[v.priceUnit] || ""}`)}${kv("Teslim", v.priceVal && v.incoterm)}${kv("Ödeme", v.payment)}
+      ${kv("Ürünler", [...(v.products || []), v.productsOther].filter(Boolean).join(", "))}${kv("Hammadde", SOURCE_LABEL[v.source])}
+      ${kv("Kalite", [v.purity && "%" + v.purity + " Cu", v.iacs && "%" + v.iacs + " IACS", v.oxygen && "O₂ " + v.oxygen + " ppm", v.diameter, v.elongation && "uzama %" + v.elongation].filter(Boolean).join(" · "))}
+      ${kv("Kapasite", [v.capacity && v.capacity + " t/ay", v.moq && "min. " + v.moq + " t", v.leadDays && v.leadDays + " gün"].filter(Boolean).join(" · "))}
+      ${kv("Numune", v.sample)}${kv("Not", v.notes)}</dl>
+      <a class="btn" href="ziyaret.html#${encodeURIComponent(r.id)}">📝 Formu aç</a></article>`; }).join("") + "</div>";
+}
+function loadXlsx() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+$("xlsx").onclick = async () => {
+  const b = $("xlsx"); b.textContent = "Hazırlanıyor…";
+  const head = ["Sıra", "Fabrika", "Metal", "Ziyaret tarihi", "Fiyat ($/t)", "LME %", "Teklif", "Birim", "Teslim şekli", "Ödeme", "Ürünler", "Hammadde", "Hurda %", "Saflık %", "IACS %", "Oksijen ppm", "Çap", "Uzama %", "Kangal kg", "Ambalaj", "Üretim yöntemi", "Sertifika", "Kapasite t/ay", "Min. sipariş t", "Teslim süresi (gün)", "Türkiye'ye satış", "EUR.1", "Liman", "Nakliye", "Numune", "Sicil", "Puan", "Görüşülen", "Telefon", "Not"];
+  const data = cmpRows().map((r, i) => { const v = r.v; return [i + 1, vName(r.id), METAL_LABEL[v.metal] || "Bakır", v.date || "", r.p ? Math.round(r.p) : "", r.pct ? +r.pct.toFixed(1) : "", v.priceVal || "", PUNIT[v.priceUnit] || "", v.priceVal ? v.incoterm || "" : "", v.payment || "",
+    [...(v.products || []), v.productsOther].filter(Boolean).join(", "), SOURCE_LABEL[v.source] || "", v.scrapShare || "", v.purity || "", v.iacs || "", v.oxygen || "", v.diameter || "", v.elongation || "", v.coil || "", v.packing || "", v.process || "", v.cert || "",
+    v.capacity || "", v.moq || "", v.leadDays || "", [v.turkey, v.turkeyWho].filter(Boolean).join(" – "), v.eur1 || "", v.shipPort || "", [v.shipDays && v.shipDays + " gün", v.shipCost].filter(Boolean).join(" · "), v.sample || "", v.regDocs || "", v.rating || "", v.person || "", v.personPhone || "", v.notes || ""]; });
+  const name = `valmeto-karsilastirma-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  try {
+    await loadXlsx();
+    const ws = XLSX.utils.aoa_to_sheet([head, ...data]);
+    ws["!cols"] = head.map((h, i) => ({ wch: [4, 28, 10, 12, 11, 8][i] || (i === 10 || i === 34 ? 40 : 16) }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Karşılaştırma");
+    const blob = new Blob([XLSX.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const file = new File([blob], name, { type: blob.type });
+    b.textContent = "⬇️ Excel indir";
+    try { if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  } catch (e) {
+    // İnternet yoksa: Excel'in açtığı CSV
+    const csv = "﻿" + [head, ...data].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name.replace(".xlsx", ".csv"); a.click();
+    b.textContent = "⬇️ Excel indir";
+  }
+};
+["cmpMetal", "cmpSort"].forEach(id => $(id).onchange = renderCmp);
+function showTab(t) {
+  const cmp = t === "karsilastirma";
+  $("cmpView").hidden = !cmp; $("listView").hidden = cmp;
+  $("tabCmp").classList.toggle("on", cmp); $("tabList").classList.toggle("on", !cmp);
+  $("tabCmp").setAttribute("aria-selected", cmp); $("tabList").setAttribute("aria-selected", !cmp);
+  if (cmp) renderCmp();
+}
+$("tabList").onclick = () => { history.replaceState(null, "", location.pathname); showTab(""); };
+$("tabCmp").onclick = () => { history.replaceState(null, "", "#karsilastirma"); showTab("karsilastirma"); };
+showTab(location.hash.slice(1));
+
 window.onMailChange = render; window.onGoChange = render; window.onPlanChange = render;
+window.onSyncData = () => { const nv = lsGet("valmeto-visits", {}); Object.keys(visits).forEach(k => delete visits[k]); Object.assign(visits, nv); render(); if (!$("cmpView").hidden) renderCmp(); };
 document.getElementById("pwMsgs").innerHTML = producerWaMessages(null).map((m, i) => `<div class="wa-msg"><b>${m.tr}</b>
   <pre>${esc(m.text)}</pre><button class="big-btn ghost" data-copypw="${i}">📋 ${i + 1}. mesajı kopyala</button></div>`).join("");
 try { render(); } catch (err) {

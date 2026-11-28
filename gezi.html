@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
+<script src="sync.js?v=50"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -76,10 +77,9 @@
 </main>
 <footer>Mesafeler kuş uçuşu tahminidir; gerçek süre için Google Maps rotasını aç. Trafik ve randevulara göre sırayı değiştirebilirsin.</footer>
 
-<script src="sync.js?v=48"></script>
-<script src="data.js?v=48"></script>
-<script src="lojistik.js?v=48"></script>
-<script src="common.js?v=48"></script>
+<script src="data.js?v=50"></script>
+<script src="lojistik.js?v=50"></script>
+<script src="common.js?v=50"></script>
 <script>
 const $ = id => document.getElementById(id);
 const myname = $("myname"), myphone = $("myphone");
@@ -100,7 +100,7 @@ function apptText() {
 ما هو اليوم والوقت المناسب لكم؟ شكراً جزيلاً.${ph ? "\nواتساب: " + ph : ""}
 
 Hello,
-I am ${n} from ${SENDER.company} (${SENDER.companyEn}), Türkiye. We buy a wide range of copper and aluminium products (wire rod, wire, busbars, ingots, brass) for cable and metal manufacturers in Türkiye and the Balkans.
+I am ${n} from ${SENDER.company} (${SENDER.companyEn}), Türkiye. We buy a wide range of copper and aluminium products (mainly wire rod and wire) for cable and metal manufacturers in Türkiye and the Balkans.
 I will be in Egypt ${en} and would like to visit your factory to see your products and prices.
 Which day and time would suit you? Thank you.${ph ? "\nWhatsApp: " + ph : ""}`;
 }
@@ -157,6 +157,7 @@ function renderMails() {
   mailSummary();
 }
 function render() { $("msg").textContent = apptText(); renderPlan(); renderMails(); }
+window.onSyncData = () => { $("hotelAlex").value = lsGet("valmeto-hotel-alex", ""); $("hotelCairo").value = lsGet("valmeto-hotel-cairo", ""); render(); };
 window.onPlanChange = renderPlan; window.onGoChange = renderPlan; window.onMailChange = mailSummary;
 $("hotelAlex").oninput = () => { lsSet("valmeto-hotel-alex", $("hotelAlex").value); renderPlan(); };
 $("hotelCairo").oninput = () => { lsSet("valmeto-hotel-cairo", $("hotelCairo").value); renderPlan(); };

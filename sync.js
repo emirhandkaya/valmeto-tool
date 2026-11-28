@@ -31,7 +31,7 @@
   };
   function markDirty(k) {
     const m = meta(); m.dirty[k] = Date.now(); saveMeta(m);
-    if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 1200); setState("pending"); }
+    if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 300); setState("pending"); }
   }
 
   // ---- Oturum ----
@@ -56,11 +56,11 @@
     const r = await fetch(URL_ + "/auth/v1/token?grant_type=refresh_token", {
       method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: a.rt })
     });
-    if (r.status === 400 || r.status === 401) { rawRemove.call(ls, AUTH_K); setState("off"); return null; }
+    if (r.status === 400 || r.status === 401) { logout(); return null; }
     if (!r.ok) throw new Error("net");
     const j = await r.json(); storeSession(j); return j.access_token;
   }
-  function logout() { rawRemove.call(ls, AUTH_K); setState("off"); }
+  function logout() { rawRemove.call(ls, AUTH_K); setState("off"); lock(); }
 
   async function api(path, opt = {}) {
     const t = await token(); if (!t) throw new Error("noauth");
@@ -75,8 +75,11 @@
   const parse = s => { if (s == null) return null; try { return JSON.parse(s); } catch (e) { return s; } };
 
   // ---- Eşitleme: önce buluttakini al, sonra bekleyenleri gönder ----
-  async function syncNow() {
-    if (busy || !auth()) return; busy = true; setState("busy");
+  let again = false;
+  async function syncNow(strict) {
+    if (!auth()) return;
+    if (busy) { again = true; return; }
+    busy = true; setState("busy");
     try {
       const m = meta();
       const q = "valmeto_kv?select=k,v,updated_at&order=updated_at.asc" + (m.last && !m.first ? "&updated_at=gt." + encodeURIComponent(m.last) : "");
@@ -123,7 +126,8 @@
       if (changed) onRemoteChange();
     } catch (e) {
       setState(e.message === "noauth" ? "off" : "err");
-    } finally { busy = false; }
+      if (strict) throw e;
+    } finally { busy = false; if (again) { again = false; setTimeout(syncNow, 50); } }
   }
 
 
@@ -205,64 +209,75 @@
   function photoDeleted(rec) {
     if (!rec || !rec.uid || !rec.synced) return;
     const dels = rjson(PDEL_K, []); dels.push({ uid: rec.uid, visit: rec.visit, at: rec.at }); wjson(PDEL_K, dels);
-    if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 800); }
+    if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 200); }
   }
-  function photoAdded() { if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 800); setState("pending"); } }
+  function photoAdded() { if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 200); setState("pending"); } }
 
   function editing() { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox"; }
+  // Diğer cihazdan gelen veri sayfayı yenilemeden ekrana yansıtılır (yazarken beklenir)
   function onRemoteChange() {
-    if (editing()) { pendingReload = true; setState("new"); return; }
-    location.reload();
+    if (editing()) { pendingReload = true; return; }
+    pendingReload = false;
+    try { if (typeof window.onSyncData === "function") window.onSyncData(); } catch (e) {}
   }
-  document.addEventListener("focusout", () => setTimeout(() => { if (pendingReload && !editing()) location.reload(); }, 300));
+  document.addEventListener("focusout", () => setTimeout(() => { if (pendingReload && !editing()) onRemoteChange(); }, 300));
 
-  // ---- Arayüz: menüde durum düğmesi + şifre penceresi ----
-  const LABEL = { off: "🔒 Giriş", busy: "☁️ …", ok: "☁️ Eşitli", pending: "☁️ …", err: "⚠️ Çevrimdışı", new: "☁️ Yeni" };
-  function setState(s) { state = s; const b = document.getElementById("syncBtn"); if (b) { b.textContent = LABEL[s] || s; b.dataset.state = s; b.title = { off: "Eşitleme kapalı – giriş yap", ok: "Cihazlar eşitlendi", err: "İnternet yok; bağlanınca gönderilecek" }[s] || "Eşitleniyor"; } }
-  function badge() {
-    const h1 = document.querySelector(".top h1"); if (!h1 || document.getElementById("syncBtn")) return;
-    h1.insertAdjacentHTML("afterend", '<a href="#" id="syncBtn" class="syncbtn"></a>');
-    document.getElementById("syncBtn").onclick = e => { e.preventDefault(); openBox(); };
-    setState(auth() ? (state === "off" ? "ok" : state) : "off");
-  }
-  function openBox() {
-    let box = document.getElementById("syncBox");
-    if (!box) {
-      document.body.insertAdjacentHTML("beforeend", `<div id="syncBox" class="sync-ov"><div class="sync-card" role="dialog" aria-label="Eşitleme">
-        <h3>☁️ Cihazlar arası eşitleme</h3><div id="syncBody"></div>
-        <button type="button" class="btn" id="syncClose">Kapat</button></div></div>`);
-      box = document.getElementById("syncBox");
-      box.onclick = e => { if (e.target === box || e.target.id === "syncClose") box.remove(); };
-    }
-    const body = document.getElementById("syncBody");
-    if (auth()) {
-      body.innerHTML = `<p>Bu cihaz bağlı. Notlar, iletişim durumları, ziyaret tarihleri, formlar, fotoğraflar ve müşteri takibi diğer cihazlarla otomatik eşitlenir.</p>
-        <p class="muted">Son eşitleme: ${lastOk ? lastOk.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "—"}${state === "err" ? " · İnternet yok, bağlanınca gönderilecek." : ""}</p>
-        <p class="muted">Ziyaret fotoğrafları da küçültülerek (her biri ~200 KB) buluta yüklenir.</p>
-        <div class="sync-row"><button type="button" class="btn primary" id="syncGo">Şimdi eşitle</button><button type="button" class="btn" id="syncOut">Çıkış yap</button></div>`;
-      document.getElementById("syncGo").onclick = () => { syncNow().then(openBox); };
-      document.getElementById("syncOut").onclick = () => { if (confirm("Bu cihazda eşitleme kapatılsın mı? Veriler cihazda kalır.")) { logout(); openBox(); } };
-    } else {
-      body.innerHTML = `<p>Telefon ve iPad'de aynı verileri görmek için şifreyi gir. Her cihazda bir kez yeterli.</p>
-        <form id="syncForm" class="sync-row"><input type="password" id="syncPw" placeholder="Şifre" autocomplete="current-password" required>
-        <button class="btn primary">Bağlan</button></form><p id="syncErr" class="sync-err"></p>`;
-      document.getElementById("syncForm").onsubmit = async e => {
-        e.preventDefault(); const err = document.getElementById("syncErr"); err.textContent = "Bağlanıyor…";
-        try { await login(document.getElementById("syncPw").value); err.textContent = ""; setState("busy"); await syncNow(); openBox(); }
-        catch (x) { err.textContent = x.message === "Şifre yanlış" ? "Şifre yanlış." : "Bağlanılamadı. İnternet bağlantını kontrol et."; }
+  // ---- Kilit ekranı: şifre girilmeden uygulama açılmaz ----
+  const LOCK_CSS = "html.vlocked body>*:not(#vlock){visibility:hidden!important}" +
+    "#vlock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f6f4ef);color:var(--text,#1f2328)}" +
+    "#vlock .box{width:100%;max-width:340px;text-align:center}#vlock img{height:64px;margin-bottom:14px}" +
+    "#vlock h2{margin:0 0 4px;font-size:1.3rem}#vlock p{margin:0 0 18px;color:var(--muted,#5f6670);font-size:.95rem}" +
+    "#vlock input{width:100%;font-size:18px;padding:14px;border-radius:12px;border:1px solid var(--border,#e2ded4);background:var(--surface,#fff);color:inherit;text-align:center;letter-spacing:.1em}" +
+    "#vlock button{width:100%;margin-top:10px;font-size:1.05rem;padding:14px;border-radius:12px;border:0;background:var(--accent,#84601f);color:#fff;font-weight:600}" +
+    "#vlock .err{color:#b3261e;min-height:1.3em;margin-top:10px;font-size:.92rem}";
+  function lock() {
+    document.documentElement.classList.add("vlocked");
+    const show = () => {
+      if (document.getElementById("vlock")) return;
+      document.body.insertAdjacentHTML("beforeend", `<div id="vlock"><form class="box" autocomplete="on">
+        <img src="logo-header-v2.png" alt="Valmeto"><h2>Valmeto Tool</h2><p>Devam etmek için şifreyi gir.</p>
+        <input type="password" id="vlockPw" placeholder="Şifre" autocomplete="current-password" required>
+        <button>Giriş</button><div class="err" id="vlockErr"></div></form></div>`);
+      const f = document.querySelector("#vlock form"), err = document.getElementById("vlockErr");
+      f.onsubmit = async e => {
+        e.preventDefault(); err.style.color = "var(--muted,#5f6670)"; err.textContent = "Açılıyor…";
+        try {
+          await login(document.getElementById("vlockPw").value);
+          await syncNow(true);
+          document.getElementById("vlock").remove(); document.documentElement.classList.remove("vlocked");
+          try { if (typeof window.onSyncData === "function") window.onSyncData(); } catch (e) {}
+        } catch (x) { err.style.color = ""; err.textContent = x.message === "Şifre yanlış" ? "Şifre yanlış." : "Bağlanılamadı. İnternet bağlantını kontrol et."; }
       };
-      setTimeout(() => { const p = document.getElementById("syncPw"); p && p.focus(); }, 50);
-    }
+      setTimeout(() => document.getElementById("vlockPw").focus(), 50);
+    };
+    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
   }
 
-  function start() {
-    badge();
-    if (auth()) syncNow();
-    else if (!sessionStorage.getItem("valmeto-sync-asked")) { try { sessionStorage.setItem("valmeto-sync-asked", "1"); } catch (e) {} openBox(); }
+  function setState(s) { state = s; }
+
+  // Sayfa kapanırken / arka plana geçerken bekleyen değişiklikleri hemen gönder
+  function flushNow() {
+    const a = auth(), m = meta(), keys = Object.keys(m.dirty);
+    if (!a || !keys.length || a.exp - Date.now() < 30000) { if (keys.length) syncNow(); return; }
+    try {
+      fetch(URL_ + "/rest/v1/valmeto_kv?on_conflict=owner,k", { method: "POST", keepalive: true,
+        headers: { apikey: KEY, Authorization: "Bearer " + a.at, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(keys.map(k => ({ k, v: parse(rget(k)) }))) }).then(r => { if (r.ok) { const m2 = meta(); keys.forEach(k => delete m2.dirty[k]); saveMeta(m2); } }).catch(() => {});
+    } catch (e) {}
   }
+
+  const style = document.createElement("style"); style.textContent = LOCK_CSS; (document.head || document.documentElement).appendChild(style);
+  if (!auth()) lock();
+  function start() { if (auth()) syncNow(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 0)); else setTimeout(start, 0);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); else if (Object.keys(meta().dirty).length) syncNow(); });
-  window.addEventListener("online", syncNow);
-  setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 20000);
-  window.valmetoSync = { syncNow, openBox, photoDeleted, photoAdded };
+  // Diğer cihazın verisi yalnızca uygulama açılınca / uzun süre sonra geri dönülünce alınır (sürekli çekme yok)
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { hiddenAt = Date.now(); flushNow(); }
+    else if (hiddenAt && Date.now() - hiddenAt > 60000) syncNow();
+    else if (Object.keys(meta().dirty).length) syncNow();
+  });
+  window.addEventListener("pagehide", flushNow);
+  window.addEventListener("online", () => { if (Object.keys(meta().dirty).length) syncNow(); });
+  window.valmetoSync = { syncNow, photoDeleted, photoAdded };
 })();

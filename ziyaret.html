@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
+<script src="sync.js?v=50"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -30,7 +31,7 @@
     </div>
     <div class="row">
       <label>Ziyaret tarihi<input type="date" data-k="date"></label>
-      <label>Metal<select data-k="metal"><option value="bakir">Bakır</option><option value="aluminyum">Alüminyum</option><option value="pirinc">Pirinç</option></select></label>
+      <label>Metal<select data-k="metal"><option value="bakir">Bakır</option><option value="aluminyum">Alüminyum</option></select></label>
     </div>
     <div class="row">
       <label>Görüşülen kişi / görevi<input data-k="person"></label>
@@ -90,7 +91,7 @@
         <option value="lmepct">LME'nin %'si</option><option value="lmeplus">LME + prim (USD/t)</option><option value="egpt">EGP / ton</option></select></label>
     </div>
     <div class="row">
-      <label>Teslim şekli<select data-k="incoterm"><option>EXW (fabrikada)</option><option>FOB İskenderiye</option><option>FOB Damietta</option><option>FOB Port Said</option><option>CIF Mersin</option><option>CIF İstanbul</option><option>Diğer</option></select></label>
+      <label>Teslim şekli<select data-k="incoterm"><option>EXW (fabrikada)</option><option>FOB İskenderiye</option><option>FOB Damietta</option><option>FOB Port Said</option><option>CIF Selanik</option><option>CIF İstanbul</option><option>Diğer</option></select></label>
       <label>Ödeme şartı<input data-k="payment" placeholder="ör. %30 peşin, %70 yüklemede / LC"></label>
     </div>
     <div class="result" id="priceOut">Teklif girince USD/ton ve LME yüzdesi burada görünür.</div>
@@ -104,7 +105,6 @@
     </div>
     <label>İhracat yaptıkları diğer ülkeler<input data-k="exportCountries"></label>
     <div class="row">
-      <label>İhracat izni var mı? (hurda yasağı)<select data-k="exportPermit"><option value="">– sor –</option><option>Evet, ihraç edebiliyor</option><option>Hayır</option><option>Emin değil</option></select></label>
       <label>EUR.1 menşe belgesi?<select data-k="eur1"><option value="">– sor –</option><option>Evet</option><option>Hayır</option><option>Bilmiyor</option></select></label>
     </div>
     <div class="row">
@@ -137,22 +137,9 @@
   </div>
 
   <div class="section">
-    <h2>📤 Babama gönder</h2>
-    <p class="meta">“Hepsini paylaş” telefonun paylaşım menüsünü açar; WhatsApp'ı seç, rapor ve fotoğraflar birlikte gider.
-      Metin fotoğraflarla gelmezse rapor panoya kopyalanmış olur; mesaj kutusuna yapıştır.</p>
+    <h2>💾 Yedek</h2>
+    <p class="meta">Teklif karşılaştırması artık <a href="index.html#karsilastirma">Mısır Üreticileri → Karşılaştırma</a> sekmesinde.</p>
     <div class="actions">
-      <button class="big-btn" id="shareAll">📤 Hepsini paylaş (rapor + fotoğraflar)</button>
-      <a class="big-btn ghost" id="waText" target="_blank" rel="noopener">💬 Sadece raporu WhatsApp'la</a>
-      <button class="big-btn ghost" id="copyText">📋 Raporu kopyala</button>
-    </div>
-    <pre id="summary" style="white-space:pre-wrap;font:inherit;font-size:.9rem;background:var(--bg);padding:10px;border-radius:8px;border:1px solid var(--border);margin-top:10px"></pre>
-  </div>
-
-  <div class="section">
-    <h2>📊 Tüm ziyaretler – karşılaştırma</h2>
-    <div class="table-wrap"><table class="cmp" id="cmp"></table></div>
-    <div class="actions" style="margin-top:10px">
-      <button class="big-btn" id="shareCmp">📤 Karşılaştırmayı babama gönder</button>
       <button class="big-btn ghost" id="backup">💾 Yedek indir / paylaş</button>
       <label class="big-btn ghost">📂 Yedek yükle<input id="restore" type="file" accept="application/json" hidden></label>
     </div>
@@ -160,11 +147,10 @@
 </main>
 <footer>Formdaki her değişiklik otomatik kaydedilir ve ☁️ eşitleme açıksa diğer cihaza da gider. Fotoğraflar da küçültülerek buluta yüklenir. İnternetsiz yedek için “Yedek indir / paylaş” kullanılabilir.</footer>
 
-<script src="sync.js?v=48"></script>
-<script src="data.js?v=48"></script>
-<script src="common.js?v=48"></script>
+<script src="data.js?v=50"></script>
+<script src="common.js?v=50"></script>
 <script>
-const PRODUCTS = ["Bakır filmaşin 8 mm", "Bakır tel (çekilmiş)", "Tavlı (yumuşak) bakır tel", "Örgülü / çok telli bakır", "Bakır külçe / ingot", "Bakır bara / lama", "Alüminyum filmaşin", "Alüminyum tel", "Alüminyum külçe", "Pirinç çubuk / külçe"];
+const PRODUCTS = ["Bakır filmaşin 8 mm", "Bakır tel (çekilmiş)", "Tavlı (yumuşak) bakır tel", "Örgülü / çok telli bakır", "Alüminyum filmaşin", "Alüminyum tel"];
 let visits = lsGet("valmeto-visits", {});
 const facSel = document.getElementById("fac");
 const R = refs();
@@ -226,42 +212,10 @@ function priceLine(v) {
   return `${v.priceVal} ${unit} = ${Math.round(p).toLocaleString("tr-TR")} $/t` + (ref ? ` = LME'nin %${(p / ref * 100).toFixed(1)}'i` : "");
 }
 
-// ---- Özet metni ----
-function summary(id) {
-  const v = visits[id] || {}, f = facOf(id);
-  const L = [];
-  const add = (icon, label, val) => { if (val) L.push(`${icon} ${label}: ${val}`); };
-  L.push(`📍 *${nameOf(id)}*`);
-  const d = v.date ? v.date.split("-").reverse().join(".") : "";
-  L.push(`${f ? f.area : (v.customArea || "")} – ${d}`.trim());
-  add("👤", "Görüşülen", [v.person, v.personPhone].filter(Boolean).join(" · "));
-  add("🏭", "Ürünler", [...(v.products || []), v.productsOther].filter(Boolean).join(", "));
-  add("♻️", "Hammadde", [SOURCE_LABEL[v.source], v.scrapShare && `hurda %${v.scrapShare}`].filter(Boolean).join(" · "));
-  add("🔬", "Kalite", [v.purity && `%${v.purity} Cu`, v.iacs && `%${v.iacs} IACS`, v.oxygen && `O₂ ${v.oxygen} ppm`, v.elongation && `uzama %${v.elongation}`, v.cert && `sertifika: ${v.cert}`, v.quality].filter(Boolean).join(" · "));
-  add("⚙️", "Üretim / ölçü", [v.process, v.diameter, v.coil && `kangal ${v.coil} kg`, v.packing].filter(Boolean).join(" · "));
-  add("📦", "Kapasite", [v.capacity && `${v.capacity} t/ay`, v.moq && `min. sipariş ${v.moq} t`].filter(Boolean).join(" · "));
-  add("⏱️", "Teslim süresi", v.leadDays && `${v.leadDays} gün`);
-  add("💰", "Fiyat", [priceLine(v), v.priceVal && v.incoterm, v.payment && `ödeme: ${v.payment}`].filter(Boolean).join(" · "));
-  add("🇹🇷", "Türkiye'ye satış", [v.turkey, v.turkeyWho].filter(Boolean).join(" – "));
-  add("🌍", "İhracat ülkeleri", v.exportCountries);
-  add("📄", "İhracat izni / EUR.1", [v.exportPermit, v.eur1 && `EUR.1: ${v.eur1}`].filter(Boolean).join(" · "));
-  add("🚢", "Nakliye", [v.shipKnow, v.shipPort, v.shipDays && `${v.shipDays} gün`, v.shipCost].filter(Boolean).join(" · "));
-  add("🧪", "Numune", v.sample);
-  add("🗂️", "Sicil / vergi kartı", v.regDocs);
-  add("⭐", "Puan", v.rating && `${v.rating}/5`);
-  add("📝", "Not", v.notes);
-  L.push(`(LME bakır ${R.cu} $/t · alüminyum ${R.al} $/t · 1$=${R.fx} EGP)`);
-  return L.join("\n");
-}
-
 function update(save = true) {
   if (save) collect();
   const v = visits[cur] || {};
   document.getElementById("priceOut").innerHTML = priceLine({ ...v, ...Object.fromEntries([...document.querySelectorAll("[data-k]")].map(e => [e.dataset.k, e.value])) }) || "Teklif girince USD/ton ve LME yüzdesi burada görünür.";
-  const s = summary(cur);
-  document.getElementById("summary").textContent = s;
-  document.getElementById("waText").href = "https://wa.me/?text=" + encodeURIComponent(s);
-  renderCmp();
 }
 document.querySelector("main").addEventListener("input", e => { if (e.target.closest("[data-k], #products")) update(); });
 facSel.onchange = () => load(facSel.value);
@@ -310,46 +264,9 @@ document.getElementById("photos").onclick = async e => {
   const g = st.get(+id); g.onsuccess = () => { const rec = g.result; st.delete(+id).onsuccess = () => { window.valmetoSync && valmetoSync.photoDeleted(rec); showPhotos(); }; };
 };
 window.onPhotosSynced = showPhotos;
+window.onSyncData = () => { visits = lsGet("valmeto-visits", {}); load(cur); };
 ["photoIn", "photoGal"].forEach(id => document.getElementById(id).onchange = e => { addPhotos([...e.target.files]); e.target.value = ""; });
 
-// ---- Paylaşım ----
-async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
-document.getElementById("copyText").onclick = async () => alert(await copy(summary(cur)) ? "Rapor kopyalandı." : "Kopyalanamadı; metni basılı tutup kopyalayın.");
-document.getElementById("shareAll").onclick = async () => {
-  collect();
-  const text = summary(cur);
-  const files = (await photosOf(cur)).map((p, i) => new File([p.blob], `${cur}-${i + 1}.jpg`, { type: "image/jpeg" }));
-  await copy(text);
-  try {
-    if (files.length && navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, text, title: nameOf(cur) });
-    else if (navigator.share) await navigator.share({ text, title: nameOf(cur) });
-    else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-  } catch (e) { if (e.name !== "AbortError") window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
-};
-
-// ---- Karşılaştırma ----
-function renderCmp() {
-  const ids = Object.keys(visits).filter(id => { const v = visits[id]; return v && (v.priceVal || v.products?.length || v.notes || v.person); });
-  ids.sort((a, b) => (visits[a].priceUsdT && refFor(visits[a].metal) ? visits[a].priceUsdT / refFor(visits[a].metal) : 9) - (visits[b].priceUsdT && refFor(visits[b].metal) ? visits[b].priceUsdT / refFor(visits[b].metal) : 9));
-  const t = document.getElementById("cmp");
-  if (!ids.length) { t.innerHTML = "<tr><td class='meta'>Henüz doldurulmuş ziyaret yok.</td></tr>"; return; }
-  t.innerHTML = `<tr><th>Fabrika</th><th>Metal</th><th>Fiyat $/t</th><th>LME %</th><th>Kaynak</th><th>Saflık</th><th>IACS</th><th>t/ay</th><th>Teslim</th><th>İhracat izni</th><th>Puan</th></tr>` +
-    ids.map(id => { const v = visits[id], p = v.priceUsdT, ref = refFor(v.metal);
-      return `<tr><td><a href="#${id}" onclick="load('${id}');scrollTo(0,0)">${esc(nameOf(id))}</a></td><td>${METAL_LABEL[v.metal] || ""}</td>
-      <td>${p ? Math.round(p).toLocaleString("tr-TR") : ""}</td><td>${p && ref ? "%" + (p / ref * 100).toFixed(1) : ""}</td>
-      <td>${esc(SOURCE_LABEL[v.source] || "")}</td><td>${esc(v.purity || "")}</td><td>${esc(v.iacs || "")}</td><td>${esc(v.capacity || "")}</td>
-      <td>${v.leadDays ? esc(v.leadDays) + " g" : ""}</td><td>${esc(v.exportPermit || "")}</td><td>${v.rating ? "⭐".repeat(+v.rating) : ""}</td></tr>`; }).join("");
-}
-function cmpText() {
-  const ids = Object.keys(visits).filter(id => visits[id].priceVal || visits[id].products?.length);
-  return "📊 *Kahire fabrika karşılaştırması*\n\n" + ids.map(id => { const v = visits[id], p = v.priceUsdT, ref = refFor(v.metal);
-    return `• ${nameOf(id)}: ${p ? Math.round(p) + " $/t" + (ref ? ` (LME %${(p / ref * 100).toFixed(1)})` : "") : "fiyat yok"} · ${SOURCE_LABEL[v.source] || "kaynak ?"} · ${v.iacs ? "%" + v.iacs + " IACS · " : ""} ${v.capacity ? v.capacity + " t/ay" : ""} · ihracat: ${v.exportPermit || "?"} · ${v.rating ? v.rating + "/5" : ""}`; }).join("\n");
-}
-document.getElementById("shareCmp").onclick = async () => {
-  const text = cmpText(); await copy(text);
-  try { if (navigator.share) await navigator.share({ text }); else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
-  catch (e) { if (e.name !== "AbortError") window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
-};
 document.getElementById("backup").onclick = async () => {
   const btn = document.getElementById("backup"); btn.textContent = "Hazırlanıyor…";
   let photos = [];

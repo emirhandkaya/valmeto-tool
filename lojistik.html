@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
+<script src="sync.js?v=50"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -61,9 +62,8 @@
 </main>
 <footer>Kaynaklar: firmaların resmi siteleri, İskenderiye Denizcilik Odası (acs.org.eg), gümrük platformu ve rehberler (Kasım 2026). “(rehber)” yazan numaraları ilk temasta teyit et.</footer>
 
-<script src="lojistik.js?v=48"></script>
-<script src="sync.js?v=48"></script>
-<script src="common.js?v=48"></script>
+<script src="lojistik.js?v=50"></script>
+<script src="common.js?v=50"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = { skg: "Thessaloniki (Greece)" };
@@ -156,6 +156,7 @@ document.addEventListener("click", async e => {
   catch (err) { alert("Kopyalanamadı; metni basılı tutup kopyala."); }
 });
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText(message()); $("copy").textContent = "Kopyalandı ✓"; } catch (e) { alert("Kopyalanamadı; metni basılı tutup kopyala."); } };
+window.onSyncData = render;
 window.onMailChange = render; window.onGoChange = render; window.onPlanChange = render;
 render();
 </script>

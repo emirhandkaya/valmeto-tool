@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
+<script src="sync.js?v=50"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -51,8 +52,7 @@
     <div class="row">
       <label>Metal<select id="m"><option value="cu">Bakır</option><option value="al">Alüminyum</option></select></label>
       <label>Varış<select id="dest">
-        <option value="tr">Türkiye – Mersin</option><option value="ist">Türkiye – İstanbul / Marmara</option>
-        <option value="ks">Kosova – Selanik limanı + kamyon</option></select></label>
+        <option value="sel">Selanik (Yunanistan)</option><option value="ist">İstanbul</option></select></label>
     </div>
     <div class="row">
       <label>Alış fiyatı<input id="buy" type="number" step="any" inputmode="decimal"></label>
@@ -80,9 +80,9 @@
     </div>
     <div class="result" id="out"></div>
     <p class="meta">Nakliye kalemleri <b>tahmini varsayılanlardır</b>; nakliyeci veya fabrikadan alınan gerçek rakamlarla değiştir.
-      İskenderiye → Mersin deniz yolu ~1–2 gün, sık sefer var. Selanik ~2–3 gün; Kosova'ya kamyonla +1 gün.
-      Türkiye–Mısır STA'sı (2007) kapsamında Mısır menşeli sanayi ürünleri <b>EUR.1 ile gümrüksüz</b> girer. Bu yüzden vergiyi %0 aldık; EUR.1 yoksa tarifeyi kontrol et.
-      Kosova için vergi oranını gümrük müşavirinden teyit et.</p>
+      İskenderiye → Selanik deniz yolu ~2–4 gün (CMA CGM haftalık), İstanbul ~3–5 gün.
+      Türkiye–Mısır STA'sı (2007) kapsamında Mısır menşeli sanayi ürünleri <b>EUR.1 ile gümrüksüz</b> girer; İstanbul için vergiyi %0 aldık.
+      Selanik'ten müşteriye giden mal için vergi oranını varış ülkesine göre gümrük müşavirinden teyit et.</p>
   </div>
 
   <div class="section">
@@ -93,27 +93,25 @@
       <li><a href="https://www.arabfinance.com/en/news/newdetails/usd-egp-exchange-rate-on-november-15-2026" target="_blank" rel="noopener">Arab Finance – USD/EGP (15.11.2026)</a></li>
       <li><a href="https://www.alcircle.com/news/lme-cash-aluminium-climbs-0-77-to-2-825-t-exchange-stocks-slip-0-37-116388" target="_blank" rel="noopener">AlCircle – LME alüminyum</a></li>
       <li><a href="https://www.goeic.gov.eg/en/services-and-activities/conventions/conventions-countries" target="_blank" rel="noopener">GOEIC – Türkiye anlaşması, EUR.1</a></li>
-      <li><a href="https://fluentcargo.com/routes/alexandria-eg/mersin-tr" target="_blank" rel="noopener">Fluent Cargo – İskenderiye–Mersin seferleri</a></li>
     </ul>
   </div>
 </main>
 <footer>Bu hesap karar desteği içindir; kesin maliyet için nakliyeci ve gümrük müşaviri teklifi al.</footer>
 
-<script src="sync.js?v=48"></script>
-<script src="data.js?v=48"></script>
-<script src="common.js?v=48"></script>
+<script src="data.js?v=50"></script>
+<script src="common.js?v=50"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = {
-  tr:  { truck: 25, port: 30, sea: 900,  tpc: 24, last: 25, duty: 0 },
-  ist: { truck: 25, port: 30, sea: 1200, tpc: 24, last: 20, duty: 0 },
-  ks:  { truck: 25, port: 30, sea: 1300, tpc: 24, last: 80, duty: 0 }
+  sel: { truck: 25, port: 30, sea: 1500, tpc: 24, last: 80, duty: 0 },
+  ist: { truck: 25, port: 30, sea: 1200, tpc: 24, last: 20, duty: 0 }
 };
 const saved = lsGet("valmeto-calc", {});
+if (saved.dest && !DEST[saved.dest]) { delete saved.dest; ["sea", "last"].forEach(k => delete saved[k]); }  // eski Mersin/Kosova seçimi
 let R = refs();
 $("cu").value = R.cu; $("al").value = R.al; $("fx").value = R.fx;
 const fields = ["m", "dest", "buy", "buyU", "truck", "port", "sea", "tpc", "last", "ins", "duty", "other", "sellPct", "qty", "qm", "qegp"];
-const defaults = { m: "cu", dest: "tr", buyU: "egpkg", ins: 0.15, other: 20, sellPct: 98, qty: 25, qm: "cu", ...DEST.tr };
+const defaults = { m: "cu", dest: "sel", buyU: "egpkg", ins: 0.15, other: 20, sellPct: 98, qty: 25, qm: "cu", ...DEST.sel };
 fields.forEach(k => $(k).value = saved[k] ?? defaults[k] ?? "");
 
 $("dest").onchange = () => { Object.entries(DEST[$("dest").value]).forEach(([k, v]) => $(k).value = v); calc(); };

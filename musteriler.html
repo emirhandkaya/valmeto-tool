@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
 <style>
   .country-h { margin: 24px 0 10px; font-size: 1.15rem; display: flex; gap: 8px; align-items: baseline; }
   .country-h small { color: var(--muted); font-weight: 400; font-size: .85rem; }
@@ -24,6 +24,7 @@
   .stat b { display: block; font-size: 1.2rem; }
   .sources a { display: block; font-size: .9rem; margin: 3px 0; }
 </style>
+<script src="sync.js?v=50"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -61,9 +62,8 @@
 </main>
 <footer>Koordinatlar şehir düzeyindedir. Fiyat ve teklif bilgilerini “Takip” bölümüne girin.</footer>
 
-<script src="musteriler.js?v=48"></script>
-<script src="sync.js?v=48"></script>
-<script src="common.js?v=48"></script>
+<script src="musteriler.js?v=50"></script>
+<script src="common.js?v=50"></script>
 <script>
 const KEY = "musteri-takip-v1";
 let crm = {}; try { crm = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -165,6 +165,7 @@ document.getElementById("csv").onclick = () => {
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   a.download = "potansiyel-musteriler.csv"; a.click();
 };
+window.onSyncData = () => { try { crm = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {} render(); };
 render();
 </script>
 </body>

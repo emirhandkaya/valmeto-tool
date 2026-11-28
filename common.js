@@ -63,10 +63,9 @@ function rfq(f) {
 
 My name is ${SENDER.name} from ${SENDER.company} (${SENDER.companyEn}), Türkiye. I will be in Cairo from Sunday 29 November to Wednesday 2 December. We supply copper and aluminium products to cable and metal manufacturers in Türkiye and the Balkans, and we are looking for reliable producers in Egypt.
 
-We are interested in a wide range of copper and aluminium products, for example:
-- Copper: wire rod (8 mm), drawn and annealed wire, stranded / bunched wire, busbars and flat bars, ingots
-- Aluminium: wire rod, wire, ingots and billets, profiles
-- Brass rods and brass products
+We are interested in:
+- Copper: wire rod (8 mm), drawn and annealed wire, stranded / bunched wire
+- Aluminium: wire rod and wire
 Products made from recycled material are also welcome.
 
 Could you please send me:
@@ -184,9 +183,8 @@ My name is ${SENDER.name} from ${SENDER.companyEn} (${SENDER.company}), a tradin
     { tr: "2 · Ne yapıyoruz", text: `We trade copper and aluminium products and supply cable and metal manufacturers in Türkiye and the Balkans.
 We are now looking for reliable producers in Egypt for regular purchases.` },
     { tr: "3 · Ürünler ve sorular", text: `We are interested in:
-• Copper: wire rod (8 mm), drawn wire, bars / strips, ingots
-• Aluminium: wire rod, ingots, billets
-• Brass rods and brass products
+• Copper: wire rod (8 mm) and drawn wire
+• Aluminium: wire rod and wire
 Products made from recycled material are also welcome.
 
 Could you please tell me:
