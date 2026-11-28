@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=50">
-<script src="sync.js?v=50"></script>
+<link rel="stylesheet" href="style.css?v=51">
+<script src="sync.js?v=51"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -59,15 +59,14 @@
     </div>
     <div class="row">
       <label>İletkenlik (% IACS)<input data-k="iacs" inputmode="decimal" placeholder="ideal ≥ 100"></label>
-      <label>Oksijen (ppm)<input data-k="oxygen" inputmode="decimal" placeholder="OF/upcast: düşük"></label>
-    </div>
-    <div class="row">
       <label>Çap (mm) ve tolerans<input data-k="diameter" placeholder="ör. 8 mm ±0,4"></label>
-      <label>Uzama (%)<input data-k="elongation" inputmode="decimal"></label>
     </div>
     <div class="row">
       <label>Kangal / bobin ağırlığı (kg)<input data-k="coil" inputmode="decimal"></label>
-      <label>Ambalaj<input data-k="packing" placeholder="palet, streç, ahşap makara…"></label>
+      <label>Ambalaj<select data-k="packing"><option value="">– sor –</option>
+        <option>Kangal – ahşap palette, streçli</option><option>Kangal – çelik çemberli, paletsiz</option>
+        <option>Ahşap makara</option><option>Plastik makara</option><option>Çelik makara</option>
+        <option>Karton kutu / küçük bobin</option><option>Big bag</option><option>Diğer</option></select></label>
     </div>
     <label>Üretim yöntemi<select data-k="process"><option value="">– sor –</option><option>Upcast (oksijensiz)</option><option>Sürekli döküm-haddeleme (ETP)</option><option>Döküm + haddeleme (eski tip)</option><option>Sadece tel çekme (filmaşini dışarıdan alıyor)</option></select></label>
     <label>Kalite gözlemi (yüzey, oksit, renk, spektrometre var mı, standart: ETP/OF/EC…)<textarea data-k="quality" rows="2"></textarea></label>
@@ -105,9 +104,6 @@
     </div>
     <label>İhracat yaptıkları diğer ülkeler<input data-k="exportCountries"></label>
     <div class="row">
-      <label>EUR.1 menşe belgesi?<select data-k="eur1"><option value="">– sor –</option><option>Evet</option><option>Hayır</option><option>Bilmiyor</option></select></label>
-    </div>
-    <div class="row">
       <label>Nakliyeyi biliyor / ayarlıyor mu?<select data-k="shipKnow"><option value="">– sor –</option><option>Evet, kendileri ayarlıyor</option><option>Bilgisi var, biz ayarlarız</option><option>Bilmiyor</option></select></label>
       <label>Liman<input data-k="shipPort" placeholder="İskenderiye / Damietta / Port Said"></label>
     </div>
@@ -119,10 +115,7 @@
 
   <div class="section">
     <h2>📋 Güven ve sonuç</h2>
-    <div class="row">
-      <label>Numune verir mi?<select data-k="sample"><option value="">– sor –</option><option>Evet, aldım</option><option>Evet, gönderecek</option><option>Hayır</option></select></label>
-      <label>Ticaret sicili / vergi kartı<select data-k="regDocs"><option value="">– sor –</option><option>Gördüm / fotoğrafladım</option><option>Gönderecek</option><option>Vermedi</option></select></label>
-    </div>
+    <label>Numune verir mi?<select data-k="sample"><option value="">– sor –</option><option>Evet, aldım</option><option>Evet, gönderecek</option><option>Hayır</option></select></label>
     <label>Genel puan<select data-k="rating"><option value="">–</option><option value="5">⭐⭐⭐⭐⭐ Çok iyi</option><option value="4">⭐⭐⭐⭐ İyi</option><option value="3">⭐⭐⭐ Orta</option><option value="2">⭐⭐ Zayıf</option><option value="1">⭐ Uygun değil</option></select></label>
     <label>Notlar (izlenim, pazarlık, sonraki adım)<textarea data-k="notes" rows="3"></textarea></label>
   </div>
@@ -147,8 +140,8 @@
 </main>
 <footer>Formdaki her değişiklik otomatik kaydedilir ve ☁️ eşitleme açıksa diğer cihaza da gider. Fotoğraflar da küçültülerek buluta yüklenir. İnternetsiz yedek için “Yedek indir / paylaş” kullanılabilir.</footer>
 
-<script src="data.js?v=50"></script>
-<script src="common.js?v=50"></script>
+<script src="data.js?v=51"></script>
+<script src="common.js?v=51"></script>
 <script>
 const PRODUCTS = ["Bakır filmaşin 8 mm", "Bakır tel (çekilmiş)", "Tavlı (yumuşak) bakır tel", "Örgülü / çok telli bakır", "Alüminyum filmaşin", "Alüminyum tel"];
 let visits = lsGet("valmeto-visits", {});

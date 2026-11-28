@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=50">
-<script src="sync.js?v=50"></script>
+<link rel="stylesheet" href="style.css?v=51">
+<script src="sync.js?v=51"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -57,8 +57,8 @@
 </main>
 <footer>Ürün ve iletişim bilgileri firmaların kendi sitelerinden (Kasım 2026). Haritadaki konumlar yaklaşıktır; “Yol tarifi” firmayı adıyla arar.</footer>
 
-<script src="data.js?v=50"></script>
-<script src="common.js?v=50"></script>
+<script src="data.js?v=51"></script>
+<script src="common.js?v=51"></script>
 <script>
 const visits = lsGet("valmeto-visits", {});
 const R = refs();
@@ -154,7 +154,7 @@ function renderCmp() {
       <div class="price">${r.p ? `<b>${fmtN(r.p)} $/t</b><span class="pct">LME %${r.pct.toFixed(1)}</span>` : `<span class="meta">Fiyat girilmedi</span>`}</div>
       <dl class="kv">${kv("Teklif", v.priceVal && `${v.priceVal} ${PUNIT[v.priceUnit] || ""}`)}${kv("Teslim", v.priceVal && v.incoterm)}${kv("Ödeme", v.payment)}
       ${kv("Ürünler", [...(v.products || []), v.productsOther].filter(Boolean).join(", "))}${kv("Hammadde", SOURCE_LABEL[v.source])}
-      ${kv("Kalite", [v.purity && "%" + v.purity + " Cu", v.iacs && "%" + v.iacs + " IACS", v.oxygen && "O₂ " + v.oxygen + " ppm", v.diameter, v.elongation && "uzama %" + v.elongation].filter(Boolean).join(" · "))}
+      ${kv("Kalite", [v.purity && "%" + v.purity + " Cu", v.iacs && "%" + v.iacs + " IACS", v.diameter, v.coil && "kangal " + v.coil + " kg", v.packing].filter(Boolean).join(" · "))}
       ${kv("Kapasite", [v.capacity && v.capacity + " t/ay", v.moq && "min. " + v.moq + " t", v.leadDays && v.leadDays + " gün"].filter(Boolean).join(" · "))}
       ${kv("Numune", v.sample)}${kv("Not", v.notes)}</dl>
       <a class="btn" href="ziyaret.html#${encodeURIComponent(r.id)}">📝 Formu aç</a></article>`; }).join("") + "</div>";
@@ -162,15 +162,15 @@ function renderCmp() {
 function loadXlsx() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 $("xlsx").onclick = async () => {
   const b = $("xlsx"); b.textContent = "Hazırlanıyor…";
-  const head = ["Sıra", "Fabrika", "Metal", "Ziyaret tarihi", "Fiyat ($/t)", "LME %", "Teklif", "Birim", "Teslim şekli", "Ödeme", "Ürünler", "Hammadde", "Hurda %", "Saflık %", "IACS %", "Oksijen ppm", "Çap", "Uzama %", "Kangal kg", "Ambalaj", "Üretim yöntemi", "Sertifika", "Kapasite t/ay", "Min. sipariş t", "Teslim süresi (gün)", "Türkiye'ye satış", "EUR.1", "Liman", "Nakliye", "Numune", "Sicil", "Puan", "Görüşülen", "Telefon", "Not"];
+  const head = ["Sıra", "Fabrika", "Metal", "Ziyaret tarihi", "Fiyat ($/t)", "LME %", "Teklif", "Birim", "Teslim şekli", "Ödeme", "Ürünler", "Hammadde", "Hurda %", "Saflık %", "IACS %", "Çap", "Kangal kg", "Ambalaj", "Üretim yöntemi", "Sertifika", "Kapasite t/ay", "Min. sipariş t", "Teslim süresi (gün)", "Türkiye'ye satış", "Liman", "Nakliye", "Numune", "Puan", "Görüşülen", "Telefon", "Not"];
   const data = cmpRows().map((r, i) => { const v = r.v; return [i + 1, vName(r.id), METAL_LABEL[v.metal] || "Bakır", v.date || "", r.p ? Math.round(r.p) : "", r.pct ? +r.pct.toFixed(1) : "", v.priceVal || "", PUNIT[v.priceUnit] || "", v.priceVal ? v.incoterm || "" : "", v.payment || "",
-    [...(v.products || []), v.productsOther].filter(Boolean).join(", "), SOURCE_LABEL[v.source] || "", v.scrapShare || "", v.purity || "", v.iacs || "", v.oxygen || "", v.diameter || "", v.elongation || "", v.coil || "", v.packing || "", v.process || "", v.cert || "",
-    v.capacity || "", v.moq || "", v.leadDays || "", [v.turkey, v.turkeyWho].filter(Boolean).join(" – "), v.eur1 || "", v.shipPort || "", [v.shipDays && v.shipDays + " gün", v.shipCost].filter(Boolean).join(" · "), v.sample || "", v.regDocs || "", v.rating || "", v.person || "", v.personPhone || "", v.notes || ""]; });
+    [...(v.products || []), v.productsOther].filter(Boolean).join(", "), SOURCE_LABEL[v.source] || "", v.scrapShare || "", v.purity || "", v.iacs || "", v.diameter || "", v.coil || "", v.packing || "", v.process || "", v.cert || "",
+    v.capacity || "", v.moq || "", v.leadDays || "", [v.turkey, v.turkeyWho].filter(Boolean).join(" – "), v.shipPort || "", [v.shipDays && v.shipDays + " gün", v.shipCost].filter(Boolean).join(" · "), v.sample || "", v.rating || "", v.person || "", v.personPhone || "", v.notes || ""]; });
   const name = `valmeto-karsilastirma-${new Date().toISOString().slice(0, 10)}.xlsx`;
   try {
     await loadXlsx();
     const ws = XLSX.utils.aoa_to_sheet([head, ...data]);
-    ws["!cols"] = head.map((h, i) => ({ wch: [4, 28, 10, 12, 11, 8][i] || (i === 10 || i === 34 ? 40 : 16) }));
+    ws["!cols"] = head.map((h, i) => ({ wch: [4, 28, 10, 12, 11, 8][i] || (i === 10 || i === head.length - 1 ? 40 : 16) }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Karşılaştırma");
     const blob = new Blob([XLSX.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const file = new File([blob], name, { type: blob.type });
