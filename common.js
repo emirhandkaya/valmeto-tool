@@ -34,15 +34,21 @@ function saveRefs(r) { lsSet("valmeto-refs", r); }
 
 // Ortak menü
 const NAV = [
-  ["index.html", "Mısır Üreticileri"], ["gezi.html", "Gezi Planı"], ["ziyaret.html", "Ziyaret Formu"],
-  ["hesap.html", "Fiyat Hesabı"], ["arapca.html", "Arapça Kart"], ["lojistik.html", "Lojistik"], ["musteriler.html", "Müşteriler"], ["harita.html", "Harita"]
+  ["index.html", "Mısır Üreticileri", "Üreticiler", "🏭"], ["gezi.html", "Gezi Planı", "Gezi", "📅"], ["ziyaret.html", "Ziyaret Formu", "Ziyaret", "📝"],
+  ["hesap.html", "Fiyat Hesabı", "Fiyat", "🧮"], ["arapca.html", "Arapça Kart", "Arapça", "🗣️"], ["lojistik.html", "Lojistik", "Lojistik", "🚢"],
+  ["musteriler.html", "Müşteriler", "Müşteriler", "🤝"], ["harita.html", "Harita", "Harita", "🗺️"]
 ];
 function renderNav() {
-  const h1 = document.querySelector(".top h1");
-  if (h1 && !h1.querySelector(".logo")) h1.insertAdjacentHTML("afterbegin", '<img src="logo-header-v2.png" class="logo" alt="Valmeto Global Trade">');
-  const el = document.getElementById("nav"); if (!el) return;
   const here = location.pathname.split("/").pop() || "index.html";
-  el.innerHTML = NAV.map(([h, l]) => `<a href="${h}"${h === here ? ' class="active"' : ""}>${l}</a>`).join("");
+  const cur = NAV.find(n => n[0] === here);
+  const h1 = document.querySelector(".top h1");
+  if (h1 && !h1.querySelector(".logo")) {
+    // Başlık: logo + sayfa adı (marka logoda zaten var)
+    h1.innerHTML = '<img src="logo-header-v2.png" class="logo" alt="Valmeto Global Trade"><span class="ptitle">' + esc(cur ? cur[1] : h1.textContent.replace(/^Valmeto Tool\s*·\s*/, "")) + "</span>";
+  }
+  const el = document.getElementById("nav"); if (!el) return;
+  el.innerHTML = NAV.map(([h, l, sh, ic]) => `<a href="${h}"${h === here ? ' class="active" aria-current="page"' : ""}><span class="ni">${ic}</span><span class="nl">${l}</span><span class="ns">${sh}</span></a>`).join("");
+  const a = el.querySelector(".active"); if (a && el.scrollWidth > el.clientWidth) el.scrollLeft = a.offsetLeft - el.clientWidth / 2 + a.offsetWidth / 2;
 }
 document.addEventListener("DOMContentLoaded", renderNav);
 
@@ -96,7 +102,8 @@ window.addEventListener("beforeinstallprompt", e => {
   if (!ios || standalone || lsGet("valmeto-ios-hint", false)) return;
   document.addEventListener("DOMContentLoaded", () => {
     const main = document.querySelector("main"); if (!main) return;
-    main.insertAdjacentHTML("afterbegin", '<div class="warning" id="iosHint" style="border-left-color:var(--accent)">📲 <b>Uygulama olarak ekle:</b> Safari\'de adres çubuğundaki <b>Paylaş</b> (⬆️) düğmesine dokun → <b>Ana Ekrana Ekle</b>. Veriler menüdeki <b>☁️ Eşitleme</b> ile telefon ve iPad arasında otomatik eşitlenir. <a href="#" id="iosHintX">Kapat</a></div>');
+    main.insertAdjacentHTML("afterbegin", '<div class="hint" id="iosHint">📲 Safari\'de <b>Paylaş ⬆️ → Ana Ekrana Ekle</b> ile uygulama olarak kullan. <a href="#" id="iosHintX" aria-label="Kapat">✕</a></div>');
+    lsSet("valmeto-ios-hint", true); // yalnızca bir kez gösterilir
     document.getElementById("iosHintX").onclick = e => { e.preventDefault(); lsSet("valmeto-ios-hint", true); document.getElementById("iosHint").remove(); };
   });
 })();

@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=47">
+<link rel="stylesheet" href="style.css?v=48">
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -158,11 +158,11 @@
     </div>
   </div>
 </main>
-<footer>Formdaki her değişiklik otomatik kaydedilir ve ☁️ eşitleme açıksa diğer cihaza da gider. Fotoğraflar yalnızca bu cihazda kalır; fotoğrafları da taşımak için “Yedek indir / paylaş” → diğer cihazda “Yedek yükle”.</footer>
+<footer>Formdaki her değişiklik otomatik kaydedilir ve ☁️ eşitleme açıksa diğer cihaza da gider. Fotoğraflar da küçültülerek buluta yüklenir. İnternetsiz yedek için “Yedek indir / paylaş” kullanılabilir.</footer>
 
-<script src="sync.js?v=47"></script>
-<script src="data.js?v=47"></script>
-<script src="common.js?v=47"></script>
+<script src="sync.js?v=48"></script>
+<script src="data.js?v=48"></script>
+<script src="common.js?v=48"></script>
 <script>
 const PRODUCTS = ["Bakır filmaşin 8 mm", "Bakır tel (çekilmiş)", "Tavlı (yumuşak) bakır tel", "Örgülü / çok telli bakır", "Bakır külçe / ingot", "Bakır bara / lama", "Alüminyum filmaşin", "Alüminyum tel", "Alüminyum külçe", "Pirinç çubuk / külçe"];
 let visits = lsGet("valmeto-visits", {});
@@ -294,9 +294,9 @@ async function addPhotos(files) {
     const d = await db();
     for (const file of files) {
       const blob = await shrink(file);
-      await new Promise((res, rej) => { const t = d.transaction("photos", "readwrite"); t.objectStore("photos").add({ visit: cur, blob, at: Date.now() }); t.oncomplete = res; t.onerror = () => rej(t.error); });
+      await new Promise((res, rej) => { const t = d.transaction("photos", "readwrite"); t.objectStore("photos").add({ visit: cur, blob, at: Date.now(), uid: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)) }); t.oncomplete = res; t.onerror = () => rej(t.error); });
     }
-    msg.textContent = "";
+    msg.textContent = ""; window.valmetoSync && valmetoSync.photoAdded();
   } catch (e) { msg.textContent = "Fotoğraf kaydedilemedi (tarayıcı depolaması kapalı olabilir). Fotoğrafları telefon galerisinden doğrudan WhatsApp'la gönder."; }
   showPhotos();
 }
@@ -306,8 +306,10 @@ async function showPhotos() {
 }
 document.getElementById("photos").onclick = async e => {
   const id = e.target.dataset.del; if (!id || !confirm("Fotoğraf silinsin mi?")) return;
-  const d = await db(); const t = d.transaction("photos", "readwrite"); t.objectStore("photos").delete(+id); t.oncomplete = showPhotos;
+  const d = await db(); const st = d.transaction("photos", "readwrite").objectStore("photos");
+  const g = st.get(+id); g.onsuccess = () => { const rec = g.result; st.delete(+id).onsuccess = () => { window.valmetoSync && valmetoSync.photoDeleted(rec); showPhotos(); }; };
 };
+window.onPhotosSynced = showPhotos;
 ["photoIn", "photoGal"].forEach(id => document.getElementById(id).onchange = e => { addPhotos([...e.target.files]); e.target.value = ""; });
 
 // ---- Paylaşım ----

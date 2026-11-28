@@ -187,9 +187,6 @@ ul.plain li { padding: 3px 0; overflow-wrap: anywhere; }
 @media (min-width: 700px) and (max-width: 999px) { #map { height: 55vh; } }
 
 /* Eşitleme */
-nav a.syncbtn { margin-left: auto; white-space: nowrap; }
-nav a.syncbtn[data-state="off"], nav a.syncbtn[data-state="err"] { opacity: .85; }
-nav a.syncbtn[data-state="new"] { font-weight: 700; }
 .sync-ov { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 5000; padding: 16px; }
 .sync-card { background: var(--surface); color: var(--text); border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
 .sync-card h3 { margin: 0 0 8px; }
@@ -198,3 +195,43 @@ nav a.syncbtn[data-state="new"] { font-weight: 700; }
 .sync-row input { flex: 1; min-width: 0; font-size: 16px; padding: 10px; border: 1px solid var(--border, #c9d2dc); border-radius: 8px; background: var(--bg); color: var(--text); }
 .sync-err { color: #b3261e; min-height: 1.2em; }
 .sync-card #syncClose { width: 100%; }
+
+/* ===== Sade tasarım (v48) ===== */
+body { font-size: 16px; -webkit-font-smoothing: antialiased; }
+header.top { background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); position: sticky; top: 0; }
+.top .inner { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 8px 16px 6px; align-items: center; }
+.top h1 { min-width: 0; font-size: 1.12rem; letter-spacing: -.01em; gap: 10px; }
+.top h1 .ptitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logo { height: 30px; }
+a.syncbtn { font-size: .82rem; text-decoration: none; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 4px 10px; white-space: nowrap; background: var(--surface); }
+a.syncbtn[data-state="off"] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+a.syncbtn[data-state="err"] { color: var(--warn); border-color: var(--warn); }
+a.syncbtn[data-state="new"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+nav#nav { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 2px 16px 4px; scroll-padding: 16px; }
+nav#nav::-webkit-scrollbar { display: none; }
+nav#nav a { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: .9rem; padding: 7px 12px; border-radius: 99px; color: var(--muted); background: transparent; border: 1px solid transparent; }
+nav#nav a:hover { color: var(--text); background: var(--bg); }
+nav#nav a.active { color: #fff; background: var(--accent); font-weight: 600; }
+nav#nav .ni { font-size: .95em; }
+nav#nav .nl { display: none; } nav#nav .ns { display: inline; }
+@media (min-width: 1000px) { nav#nav .nl { display: inline; } nav#nav .ns { display: none; } }
+@media (max-width: 520px) { header.top { position: sticky; } }
+@media (display-mode: standalone) { header.top { padding-top: env(safe-area-inset-top); } }
+main { padding: 14px 16px 28px; }
+.card, .section, .pcard { border-radius: 14px; border-color: color-mix(in srgb, var(--border) 75%, transparent); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 10px rgba(0,0,0,.03); }
+.section { padding: 16px; margin-bottom: 14px; }
+.section h2, .card h2 { letter-spacing: -.01em; }
+.warning { border-radius: 12px; }
+input, select, textarea, button { border-radius: 10px; }
+.big-btn, .pc-btns .btn { border-radius: 10px; }
+.hint { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; font-size: .88rem; color: var(--muted); margin-bottom: 12px; }
+.hint a { text-decoration: none; color: var(--muted); font-size: 1rem; padding: 0 4px; }
+footer { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+@media (prefers-color-scheme: dark) {
+  .card, .section, .pcard { box-shadow: none; }
+  nav#nav a.active, a.syncbtn[data-state="new"] { color: #14171c; }
+}
+dl.kv { display: grid; grid-template-columns: 70px 1fr; gap: 8px 12px; margin: 0; font-size: .92rem; }
+dl.kv dt { color: var(--muted); font-size: .82rem; padding-top: 2px; }
+dl.kv dd { margin: 0; }
+dl.kv + dl.kv { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }

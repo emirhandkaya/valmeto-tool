@@ -6,7 +6,8 @@
   const EMAIL = "app@valmeto.com";
   const AUTH_K = "valmeto-sync-auth", META_K = "valmeto-sync-meta";
   // Yalnızca görünüm tercihleri eşitlenmez (her cihazın kendi ayarı)
-  const LOCAL_ONLY = new Set(["valmeto-mapmode", "valmeto-map-day", "valmeto-lastvisit", AUTH_K, META_K]);
+  const PDEL_K = "valmeto-sync-photodel", PLAST_K = "valmeto-sync-photolast";
+  const LOCAL_ONLY = new Set(["valmeto-mapmode", "valmeto-map-day", "valmeto-lastvisit", AUTH_K, META_K, PDEL_K, PLAST_K]);
   const synced = k => !LOCAL_ONLY.has(k) && (k.startsWith("valmeto-") || k === "musteri-takip-v1" || k === "kahire-fabrika-notlari-v1");
 
   const ls = window.localStorage;
@@ -42,9 +43,13 @@
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.access_token) throw new Error(r.status === 400 ? "Şifre yanlış" : "Bağlanılamadı");
-    storeSession(j); const m = meta(); m.first = true; m.last = null; saveMeta(m);
+    storeSession(j); const m = meta(); m.first = true; m.last = null; saveMeta(m); rawRemove.call(ls, PLAST_K);
   }
-  function storeSession(j) { wjson(AUTH_K, { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }); }
+  function storeSession(j) {
+    let uid = j.user && j.user.id;
+    if (!uid) { try { uid = JSON.parse(atob(j.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub; } catch (e) {} }
+    wjson(AUTH_K, { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid });
+  }
   async function token() {
     const a = auth(); if (!a) return null;
     if (a.exp - Date.now() > 60000) return a.at;
@@ -113,12 +118,96 @@
         for (const k of keys) if (m2.dirty[k] === stamp[k]) delete m2.dirty[k]; // gönderimden sonra yeniden değiştiyse işaret kalsın
         saveMeta(m2);
       }
+      await syncPhotos().catch(() => {});
       lastOk = new Date(); setState(Object.keys(meta().dirty).length ? "pending" : "ok");
       if (changed) onRemoteChange();
     } catch (e) {
       setState(e.message === "noauth" ? "off" : "err");
     } finally { busy = false; }
   }
+
+
+  // ---- Fotoğraflar: cihazda IndexedDB, bulutta Supabase Storage (küçültülmüş JPEG) ----
+  let idbp;
+  function idb() {
+    return idbp ||= new Promise((res, rej) => {
+      const r = indexedDB.open("valmeto", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id", autoIncrement: true }).createIndex("visit", "visit");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  const idbAll = d => new Promise((res, rej) => { const q = d.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  const idbPut = (d, rec) => new Promise((res, rej) => { const t = d.transaction("photos", "readwrite"); t.objectStore("photos").put(rec); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  const idbDel = (d, id) => new Promise((res, rej) => { const t = d.transaction("photos", "readwrite"); t.objectStore("photos").delete(id); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  // Buluta gitmeden önce: uzun kenar en fazla 1280 px, JPEG kalite 0.7 (fotoğraf başına ~150–250 KB)
+  async function compact(blob) {
+    try {
+      const bmp = await createImageBitmap(blob);
+      const s = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const out = await new Promise(r => c.toBlob(r, "image/jpeg", 0.7));
+      return out && out.size < blob.size ? out : blob;
+    } catch (e) { return blob; }
+  }
+  async function storage(method, path, body) {
+    const t = await token(); if (!t) throw new Error("noauth");
+    const h = { apikey: KEY, Authorization: "Bearer " + t };
+    if (body) { h["Content-Type"] = "image/jpeg"; h["x-upsert"] = "true"; }
+    const r = await fetch(URL_ + "/storage/v1/object/" + (method === "GET" ? "authenticated/" : "") + "photos/" + path, { method, headers: h, body });
+    if (!r.ok) throw new Error("storage " + r.status);
+    return method === "GET" ? r.blob() : null;
+  }
+  let photoChanged = false;
+  async function syncPhotos() {
+    const a = auth(); if (!a || !a.uid || !window.indexedDB) return;
+    const d = await idb();
+    // 1) Silinenleri bildir
+    const dels = rjson(PDEL_K, []);
+    if (dels.length) {
+      await api("valmeto_photos?on_conflict=owner,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(dels.map(x => ({ id: x.uid, visit: x.visit || "", at: x.at || 0, path: a.uid + "/" + x.uid + ".jpg", deleted: true }))) });
+      dels.forEach(x => storage("DELETE", a.uid + "/" + x.uid + ".jpg").catch(() => {}));
+      wjson(PDEL_K, []);
+    }
+    // 2) Yeni fotoğrafları yükle
+    for (const rec of await idbAll(d)) {
+      if (rec.synced) continue;
+      if (!rec.uid) rec.uid = newId();
+      const small = await compact(rec.blob);
+      const path = a.uid + "/" + rec.uid + ".jpg";
+      await storage("POST", path, small);
+      await api("valmeto_photos?on_conflict=owner,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify([{ id: rec.uid, visit: rec.visit, at: rec.at || Date.now(), path, deleted: false }]) });
+      rec.blob = small; rec.synced = true; await idbPut(d, rec);
+    }
+    // 3) Diğer cihazdan gelenleri indir / silinenleri kaldır
+    const last = rget(PLAST_K);
+    const rows = await api("valmeto_photos?select=id,visit,at,path,deleted,updated_at&order=updated_at.asc" + (last ? "&updated_at=gt." + encodeURIComponent(last) : ""));
+    if (rows.length) {
+      const local = await idbAll(d), byUid = new Map(local.filter(x => x.uid).map(x => [x.uid, x]));
+      let newest = last;
+      for (const row of rows) {
+        const have = byUid.get(row.id);
+        if (row.deleted) { if (have) { await idbDel(d, have.id); photoChanged = true; } }
+        else if (!have) {
+          const blob = await storage("GET", row.path);
+          await idbPut(d, { visit: row.visit, at: row.at, blob, uid: row.id, synced: true }); photoChanged = true;
+        }
+        if (!newest || row.updated_at > newest) newest = row.updated_at;
+      }
+      rawSet.call(ls, PLAST_K, newest);
+    }
+    if (photoChanged) { photoChanged = false; if (typeof window.onPhotosSynced === "function") window.onPhotosSynced(); }
+  }
+  // Ziyaret formu bir fotoğrafı silince çağırır
+  function photoDeleted(rec) {
+    if (!rec || !rec.uid || !rec.synced) return;
+    const dels = rjson(PDEL_K, []); dels.push({ uid: rec.uid, visit: rec.visit, at: rec.at }); wjson(PDEL_K, dels);
+    if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 800); }
+  }
+  function photoAdded() { if (auth()) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 800); setState("pending"); } }
 
   function editing() { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox"; }
   function onRemoteChange() {
@@ -128,11 +217,11 @@
   document.addEventListener("focusout", () => setTimeout(() => { if (pendingReload && !editing()) location.reload(); }, 300));
 
   // ---- Arayüz: menüde durum düğmesi + şifre penceresi ----
-  const LABEL = { off: "🔒 Eşitleme kapalı", busy: "☁️ Eşitleniyor…", ok: "☁️ Eşitlendi", pending: "☁️ Gönderiliyor…", err: "⚠️ Çevrimdışı", new: "☁️ Yeni veri var" };
-  function setState(s) { state = s; const b = document.getElementById("syncBtn"); if (b) { b.textContent = LABEL[s] || s; b.dataset.state = s; } }
+  const LABEL = { off: "🔒 Giriş", busy: "☁️ …", ok: "☁️ Eşitli", pending: "☁️ …", err: "⚠️ Çevrimdışı", new: "☁️ Yeni" };
+  function setState(s) { state = s; const b = document.getElementById("syncBtn"); if (b) { b.textContent = LABEL[s] || s; b.dataset.state = s; b.title = { off: "Eşitleme kapalı – giriş yap", ok: "Cihazlar eşitlendi", err: "İnternet yok; bağlanınca gönderilecek" }[s] || "Eşitleniyor"; } }
   function badge() {
-    const nav = document.getElementById("nav"); if (!nav || document.getElementById("syncBtn")) return;
-    nav.insertAdjacentHTML("beforeend", '<a href="#" id="syncBtn" class="syncbtn"></a>');
+    const h1 = document.querySelector(".top h1"); if (!h1 || document.getElementById("syncBtn")) return;
+    h1.insertAdjacentHTML("afterend", '<a href="#" id="syncBtn" class="syncbtn"></a>');
     document.getElementById("syncBtn").onclick = e => { e.preventDefault(); openBox(); };
     setState(auth() ? (state === "off" ? "ok" : state) : "off");
   }
@@ -147,9 +236,9 @@
     }
     const body = document.getElementById("syncBody");
     if (auth()) {
-      body.innerHTML = `<p>Bu cihaz bağlı. Notlar, iletişim durumları, ziyaret tarihleri, formlar ve müşteri takibi diğer cihazlarla otomatik eşitlenir.</p>
+      body.innerHTML = `<p>Bu cihaz bağlı. Notlar, iletişim durumları, ziyaret tarihleri, formlar, fotoğraflar ve müşteri takibi diğer cihazlarla otomatik eşitlenir.</p>
         <p class="muted">Son eşitleme: ${lastOk ? lastOk.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "—"}${state === "err" ? " · İnternet yok, bağlanınca gönderilecek." : ""}</p>
-        <p class="muted">Ziyaret fotoğrafları yalnızca bu cihazda kalır.</p>
+        <p class="muted">Ziyaret fotoğrafları da küçültülerek (her biri ~200 KB) buluta yüklenir.</p>
         <div class="sync-row"><button type="button" class="btn primary" id="syncGo">Şimdi eşitle</button><button type="button" class="btn" id="syncOut">Çıkış yap</button></div>`;
       document.getElementById("syncGo").onclick = () => { syncNow().then(openBox); };
       document.getElementById("syncOut").onclick = () => { if (confirm("Bu cihazda eşitleme kapatılsın mı? Veriler cihazda kalır.")) { logout(); openBox(); } };
@@ -175,5 +264,5 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); else if (Object.keys(meta().dirty).length) syncNow(); });
   window.addEventListener("online", syncNow);
   setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 20000);
-  window.valmetoSync = { syncNow, openBox };
+  window.valmetoSync = { syncNow, openBox, photoDeleted, photoAdded };
 })();

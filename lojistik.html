@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=47">
+<link rel="stylesheet" href="style.css?v=48">
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -23,7 +23,7 @@
 <main>
   <div class="section">
     <h2>🚢 İskenderiye çıkışlı konteyner (FCL 20') – hat ve fiyat bilgisi</h2>
-    <div class="table-wrap"><table class="cmp" id="lanes"></table></div>
+    <div id="lanes"></div>
     <h2 style="margin-top:14px">⚖️ Bakır için dikkat</h2>
     <ul id="copper" style="margin:0;padding-left:18px;font-size:.92rem"></ul>
     <p class="meta">Fiyatlar tahmini/göstergedir (<span id="fdate"></span>); kesin fiyatı aşağıdaki firmalardan teklif olarak al. İndirimli fiyat için en az 2–3 forwarder'dan teklif karşılaştır.</p>
@@ -61,9 +61,9 @@
 </main>
 <footer>Kaynaklar: firmaların resmi siteleri, İskenderiye Denizcilik Odası (acs.org.eg), gümrük platformu ve rehberler (Kasım 2026). “(rehber)” yazan numaraları ilk temasta teyit et.</footer>
 
-<script src="lojistik.js?v=47"></script>
-<script src="sync.js?v=47"></script>
-<script src="common.js?v=47"></script>
+<script src="lojistik.js?v=48"></script>
+<script src="sync.js?v=48"></script>
+<script src="common.js?v=48"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = { skg: "Thessaloniki (Greece)" };
@@ -147,7 +147,7 @@ function render() {
   $("count").textContent = `${items.length} lojistik firması`;
 }
 $("fdate").textContent = FREIGHT_INFO.date;
-$("lanes").innerHTML = "<tr><th>Hat</th><th>Servis</th><th>Süre</th><th>Fiyat</th><th>Not</th></tr>" + FREIGHT_INFO.lanes.map(l => `<tr><td><b>${esc(l.lane)}</b></td><td>${esc(l.service)}</td><td>${esc(l.transit)}</td><td>${esc(l.price)}</td><td>${esc(l.extra)}</td></tr>`).join("");
+$("lanes").innerHTML = FREIGHT_INFO.lanes.map(l => `<dl class="kv"><dt>Hat</dt><dd><b>${esc(l.lane)}</b></dd><dt>Servis</dt><dd>${esc(l.service)}</dd><dt>Süre</dt><dd>${esc(l.transit)}</dd><dt>Fiyat</dt><dd>${esc(l.price)}</dd>${l.extra ? `<dt>Not</dt><dd>${esc(l.extra)}</dd>` : ""}</dl>`).join("");
 $("copper").innerHTML = FREIGHT_INFO.copper.map(c => `<li>${esc(c)}</li>`).join("");
 ["dest", "qty", "tons", "ready", "door", "type"].forEach(k => $(k).addEventListener("input", render));
 document.addEventListener("click", async e => {
