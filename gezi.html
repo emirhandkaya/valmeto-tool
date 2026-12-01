@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=55">
-<script src="sync.js?v=55"></script>
+<link rel="stylesheet" href="style.css?v=56">
+<script src="sync.js?v=56"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -24,22 +24,22 @@
 <main>
   <div class="section">
     <h2>📅 Takvim</h2>
-    <p class="meta">Mısır Üreticileri ve Lojistik sayfalarında bir yeri <b>🚩 Gidilecek</b> işaretleyip <b>📅 Ziyaret günü</b> seç; burada günlere göre sıralanır.
-      Her günün durakları birbirine en yakın sırayla dizilir (aynı gün İskenderiye ve Kahire varsa önce İskenderiye).</p>
+    <p class="meta">İskenderiye 2 gece (3–4 Aralık), Kahire 4 gece (4–8 Aralık). Bir yeri <b>🚩 Gidilecek</b> işaretleyip <b>📅 Ziyaret günü</b> seçince o güne eklenir.
+      Her günün rotası o şehirdeki otelden başlar; Cuma akşamı rota Kahire oteline gider.</p>
     <div class="cal" id="cal"></div>
   </div>
-
-  <div id="days"></div>
-  <div id="nodate"></div>
 
   <div class="section form">
     <h2>🏨 Oteller (günlük rotalar buradan başlar)</h2>
     <div class="row">
-      <label>İskenderiye oteli<input id="hotelAlex" placeholder="ör. Hilton Alexandria Corniche"></label>
-      <label>Kahire oteli<input id="hotelCairo" placeholder="ör. Steigenberger Tahrir"></label>
+      <label>İskenderiye oteli · 3–4 Aralık, 2 gece<input id="hotelAlex" placeholder="ör. Hilton Alexandria Corniche"></label>
+      <label>Kahire oteli · 4–8 Aralık, 4 gece<input id="hotelCairo" placeholder="ör. Steigenberger Tahrir"></label>
     </div>
     <p class="meta">Boş bırakırsan Google Maps rotayı telefonun bulunduğu yerden başlatır.</p>
   </div>
+
+  <div id="days"></div>
+  <div id="nodate"></div>
 
 
   <div class="section">
@@ -66,6 +66,7 @@
     <div id="mails"></div>
   </div>
 
+
   <div class="section">
     <h2>💬 Randevu mesajı (kopyala / WhatsApp)</h2>
     <p class="meta">Arapça ve İngilizce birlikte. Adını yaz, sonra fabrikaların WhatsApp düğmeleri bu metni hazır açar.</p>
@@ -77,25 +78,22 @@
 </main>
 <footer>Mesafeler kuş uçuşu tahminidir; gerçek süre için Google Maps rotasını aç. Trafik ve randevulara göre sırayı değiştirebilirsin.</footer>
 
-<script src="data.js?v=55"></script>
-<script src="lojistik.js?v=55"></script>
-<script src="common.js?v=55"></script>
+<script src="data.js?v=56"></script>
+<script src="lojistik.js?v=56"></script>
+<script src="common.js?v=56"></script>
 <script>
 const $ = id => document.getElementById(id);
 const myname = $("myname"), myphone = $("myphone");
 $("hotelAlex").value = lsGet("valmeto-hotel-alex", ""); $("hotelCairo").value = lsGet("valmeto-hotel-cairo", lsGet("valmeto-hotel", ""));
 myname.value = lsGet("valmeto-name", "") || SENDER.name; myphone.value = senderPhone();
 
-function tripRange() {
-  const ds = Object.values(lsGet(PLAN_KEY, {})).filter(Boolean).sort();
-  return ds.length ? [ds[0], ds[ds.length - 1]] : null;
-}
+function tripRange() { return [TRIP[0].date, TRIP[TRIP.length - 1].date]; }
 function apptText() {
   const n = myname.value.trim() || SENDER.name, ph = myphone.value.trim(), r = tripRange();
   const en = r ? `from ${new Date(r[0] + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} to ${new Date(r[1] + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}` : "soon";
   const ar = r ? `من ${new Date(r[0] + "T12:00").toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })} إلى ${new Date(r[1] + "T12:00").toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })}` : "قريباً";
   return `السلام عليكم،
-أنا ${n} من شركة ${SENDER.companyEn} – تركيا. نحن نشتري منتجات النحاس والألومنيوم بأنواعها (سلك، راد، بارات، سبائك، نحاس أصفر) ونوردها لمصانع الكابلات والمعادن في تركيا والبلقان.
+أنا ${n} من شركة ${SENDER.companyEn} – تركيا. نحن نشتري منتجات النحاس والألومنيوم بأنواعها (أساساً الراد والسلك) ونوردها لمصانع الكابلات والمعادن في تركيا والبلقان.
 سأكون في مصر ${ar}، وأود زيارة مصنعكم والاطلاع على المنتجات والأسعار.
 ما هو اليوم والوقت المناسب لكم؟ شكراً جزيلاً.${ph ? "\nواتساب: " + ph : ""}
 
@@ -118,26 +116,30 @@ function stopRow(f, i, color) {
 }
 function renderPlan() {
   const { days, none } = planDays();
-  // Takvim şeridi: ilk planlı günden son planlı güne kadar her gün
-  const cal = $("cal");
-  if (!days.length) cal.innerHTML = `<p class="warning">Henüz ziyaret günü seçilmedi.</p>`;
-  else {
-    const out = [], byDate = Object.fromEntries(days.map((d, i) => [d.date, { ...d, i }]));
-    for (let d = new Date(days[0].date + "T12:00"); d <= new Date(days[days.length - 1].date + "T12:00"); d.setDate(d.getDate() + 1)) {
-      const k = d.toISOString().slice(0, 10), x = byDate[k];
-      out.push(`<a class="cal-day ${x ? "has" : ""}" ${x ? `href="#gun-${k}" style="border-color:${DAY_COLORS[x.i % DAY_COLORS.length]}"` : ""}>
-        <span>${d.toLocaleDateString("tr-TR", { weekday: "short" })}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString("tr-TR", { month: "short" })}</span>
-        <small>${x ? x.stops.length + " yer" : "–"}</small></a>`);
-    }
-    cal.innerHTML = out.join("");
-  }
-  $("days").innerHTML = days.map((d, i) => {
-    const c = DAY_COLORS[i % DAY_COLORS.length], cities = [...new Set(d.stops.map(s => placeCity(s) === "iskenderiye" ? "İskenderiye" : "Kahire"))].join(" → ");
-    return `<div class="section day-card" id="gun-${d.date}" style="border-top:4px solid ${c}">
-      <h2>🗓️ ${fmtDay(d.date)} <small class="meta">· ${cities} · ${d.stops.length} yer · ~${routeKm(d.stops)} km (kuş uçuşu)</small></h2>
-      <div class="actions"><a class="big-btn" href="${dayRouteUrl(d.stops)}" target="_blank" rel="noopener">🧭 Günün rotası (Google Maps)</a>
-        <a class="big-btn ghost" href="harita.html?gun=${d.date}">🗺️ Haritada gör</a></div>
-      ${d.stops.map((s, j) => stopRow(s, j, c)).join("")}</div>`;
+  const byDate = Object.fromEntries(days.map(d => [d.date, d]));
+  // Programdaki günler + programın dışında seçilmiş günler
+  const dates = [...new Set(TRIP.map(t => t.date).concat(days.map(d => d.date)))].sort();
+  const col = {}; dates.forEach((k, i) => col[k] = DAY_COLORS[i % DAY_COLORS.length]);
+  $("cal").innerHTML = dates.map(k => {
+    const d = new Date(k + "T12:00"), x = byDate[k], t = tripDay(k);
+    const city = t ? (t.sleep && t.sleep !== t.city ? "İsk.→Kah." : t.city === "iskenderiye" ? "İskenderiye" : "Kahire") : "";
+    return `<a class="cal-day has" href="#gun-${k}" style="border-color:${col[k]}">
+      <span>${d.toLocaleDateString("tr-TR", { weekday: "short" })}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString("tr-TR", { month: "short" })}</span>
+      <small>${city}</small><small>${x ? x.stops.length + " yer" : "–"}</small></a>`;
+  }).join("");
+  $("days").innerHTML = dates.map(k => {
+    const c = col[k], x = byDate[k], stops = x ? x.stops : [], t = tripDay(k);
+    const start = dayCity(stops, k), end = dayEndCity(stops, k), sleep = t ? t.sleep : start;
+    const hs = cityHotel(start), he = sleep ? cityHotel(sleep) : "";
+    const head = `🏨 Sabah: <b>${esc(hs || CITY_TR[start] + " oteli (yukarıya yaz)")}</b>` +
+      (sleep ? ` · 🌙 Gece: <b>${esc(he || CITY_TR[sleep] + " oteli")}</b>` : " · ✈️ Dönüş");
+    return `<div class="section day-card" id="gun-${k}" style="border-top:4px solid ${c}">
+      <h2>🗓️ ${fmtDay(k)} <small class="meta">· ${CITY_TR[start]}${end ? " → " + CITY_TR[end] : ""}${stops.length ? ` · ${stops.length} yer · ~${routeKm(stops, k)} km (kuş uçuşu)` : ""}</small></h2>
+      ${t ? `<p class="meta" style="margin:0 0 4px">${esc(t.note)}</p>` : ""}
+      <p class="meta" style="margin:0 0 8px">${head}</p>
+      ${stops.length ? `<div class="actions"><a class="big-btn" href="${dayRouteUrl(stops, k)}" target="_blank" rel="noopener">🧭 Günün rotası (Google Maps)</a>
+        <a class="big-btn ghost" href="harita.html?gun=${k}">🗺️ Haritada gör</a></div>
+      ${stops.map((s, j) => stopRow(s, j, c)).join("")}` : `<p class="meta">Bu güne henüz yer eklenmedi. Bir yerin kartında 📅 Ziyaret günü olarak ${fmtDay(k, { day: "numeric", month: "long" })} seç.</p>`}</div>`;
   }).join("");
   $("nodate").innerHTML = none.length ? `<div class="section"><h2>🚩 Gidilecek ama günü seçilmemiş</h2>
     <p class="meta">Günü seçince ilgili güne taşınır.</p>${none.map((s, j) => stopRow(s, j, "#888")).join("")}</div>` : "";

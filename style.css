@@ -246,3 +246,6 @@ dl.kv + dl.kv { border-top: 1px solid var(--border); margin-top: 12px; padding-t
 @media (min-width: 700px) { #cmpView .filters { grid-template-columns: 1fr 1fr auto; } #cmpView #xlsx { grid-column: auto; } }
 .tag.plastik { background: #dcefe9; color: #1f6b5a; }
 @media (prefers-color-scheme: dark) { .tag.plastik { background: #1f3a33; color: #7fd1bb; } }
+.cmpcard .cmp-act { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: auto; }
+.cmpcard .cmp-act .btn { margin-top: 0; }
+.cmpcard .btn.del { background: transparent; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); font: inherit; padding: 9px 12px; }

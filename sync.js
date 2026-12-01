@@ -279,5 +279,12 @@
   });
   window.addEventListener("pagehide", flushNow);
   window.addEventListener("online", () => { if (Object.keys(meta().dirty).length) syncNow(); });
-  window.valmetoSync = { syncNow, photoDeleted, photoAdded };
+  // Bir ziyaret formu silinince o forma ait fotoğrafları da sil (cihaz + bulut)
+  async function deleteVisitPhotos(visit) {
+    if (!window.indexedDB) return 0;
+    const d = await idb(), recs = (await idbAll(d)).filter(r => r.visit === visit);
+    for (const r of recs) { await idbDel(d, r.id); photoDeleted(r); }
+    return recs.length;
+  }
+  window.valmetoSync = { syncNow, photoDeleted, photoAdded, deleteVisitPhotos };
 })();

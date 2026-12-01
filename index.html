@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=55">
-<script src="sync.js?v=55"></script>
+<link rel="stylesheet" href="style.css?v=56">
+<script src="sync.js?v=56"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -58,8 +58,8 @@
 </main>
 <footer>Ürün ve iletişim bilgileri firmaların kendi sitelerinden (Kasım 2026). Haritadaki konumlar yaklaşıktır; “Yol tarifi” firmayı adıyla arar.</footer>
 
-<script src="data.js?v=55"></script>
-<script src="common.js?v=55"></script>
+<script src="data.js?v=56"></script>
+<script src="common.js?v=56"></script>
 <script>
 const visits = lsGet("valmeto-visits", {});
 const R = refs();
@@ -158,7 +158,7 @@ function renderCmp() {
       ${kv("Kalite", [v.purity && "%" + v.purity + " Cu", v.iacs && "%" + v.iacs + " IACS", v.diameter, v.coil && "kangal " + v.coil + " kg", v.packing].filter(Boolean).join(" · "))}
       ${kv("Kapasite", [v.capacity && v.capacity + " t/ay", v.moq && "min. " + v.moq + " t", v.leadDays && v.leadDays + " gün"].filter(Boolean).join(" · "))}
       ${kv("Numune", v.sample)}${kv("Not", v.notes)}</dl>
-      <a class="btn" href="ziyaret.html#${encodeURIComponent(r.id)}">📝 Formu aç</a></article>`; }).join("") + "</div>";
+      <div class="cmp-act"><a class="btn" href="ziyaret.html#${encodeURIComponent(r.id)}">📝 Formu aç</a><button type="button" class="btn del" data-delvisit="${esc(r.id)}">🗑️ Sil</button></div></article>`; }).join("") + "</div>";
 }
 function loadXlsx() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 $("xlsx").onclick = async () => {
@@ -186,6 +186,15 @@ $("xlsx").onclick = async () => {
   }
 };
 ["cmpMetal", "cmpSort"].forEach(id => $(id).onchange = renderCmp);
+$("cmpList").addEventListener("click", async e => {
+  const id = e.target.closest("[data-delvisit]")?.dataset.delvisit; if (!id) return;
+  if (!confirm(`“${vName(id)}” ziyaret formu silinsin mi? Formdaki bilgiler ve bu forma ait fotoğraflar silinir; bu geri alınamaz.`)) return;
+  const all = lsGet("valmeto-visits", {}); delete all[id]; lsSet("valmeto-visits", all);
+  delete visits[id];
+  if (lsGet("valmeto-lastvisit", "") === id) localStorage.removeItem("valmeto-lastvisit");
+  try { window.valmetoSync && await valmetoSync.deleteVisitPhotos(id); } catch (err) {}
+  renderCmp(); render();
+});
 function showTab(t) {
   const cmp = t === "karsilastirma";
   $("cmpView").hidden = !cmp; $("listView").hidden = cmp;

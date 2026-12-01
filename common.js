@@ -219,14 +219,34 @@ function nearestChain(list, start) {
   while (rest.length) { rest.sort((a, b) => haversine(cur, [a.lat, a.lng]) - haversine(cur, [b.lat, b.lng])); const n = rest.shift(); out.push(n); cur = [n.lat, n.lng]; }
   return out;
 }
+// Gezi programı: hangi gün hangi şehirde uyanılıyor, gece nerede kalınıyor
+const TRIP = [
+  { date: "2026-12-03", city: "iskenderiye", sleep: "iskenderiye", note: "Gece 00:30 uçuş, ~02:00 İskenderiye → otel. Gün içinde görüşmeler." },
+  { date: "2026-12-04", city: "iskenderiye", sleep: "kahire", note: "Cuma (Mısır'da hafta sonu): görüşme olursa görüşme, yoksa gezi. Akşam Kahire'ye geçiş." },
+  { date: "2026-12-05", city: "kahire", sleep: "kahire", note: "Cumartesi – Mısır'da tatil." },
+  { date: "2026-12-06", city: "kahire", sleep: "kahire", note: "Görüşmeler." },
+  { date: "2026-12-07", city: "kahire", sleep: "kahire", note: "Görüşmeler." },
+  { date: "2026-12-08", city: "kahire", sleep: null, note: "Kalırsa görüşmeler, sonra dönüş." }
+];
+const CITY_TR = { iskenderiye: "İskenderiye", kahire: "Kahire" };
+function tripDay(d) { return TRIP.find(t => t.date === d); }
+function cityHotel(city) { return lsGet(city === "iskenderiye" ? "valmeto-hotel-alex" : "valmeto-hotel-cairo", ""); }
+// Günün başladığı şehir: programdaki şehir; programda yoksa ilk durağın şehri
+function dayCity(stops, date) { const t = date && tripDay(date); return t ? t.city : (stops.length && placeCity(stops[0]) === "iskenderiye" ? "iskenderiye" : "kahire"); }
 // Aynı günde hem İskenderiye hem Kahire varsa önce İskenderiye, sonra Kahire; her şehirde en yakından uzağa.
 function orderStops(list) {
   const alex = nearestChain(list.filter(f => placeCity(f) === "iskenderiye"), CITY.iskenderiye);
   const last = alex.length ? [alex[alex.length - 1].lat, alex[alex.length - 1].lng] : CITY.kahire;
   return alex.concat(nearestChain(list.filter(f => placeCity(f) !== "iskenderiye"), last));
 }
-function dayStart(stops) { return stops.length && placeCity(stops[0]) === "iskenderiye" ? CITY.iskenderiye : CITY.kahire; }
-function routeKm(stops) { let km = 0, cur = dayStart(stops); stops.forEach(s => { km += haversine(cur, [s.lat, s.lng]); cur = [s.lat, s.lng]; }); return Math.round(km); }
+function dayStart(stops, date) { return CITY[dayCity(stops, date)]; }
+// Gün sonunda başka şehre geçiliyorsa (Cuma akşamı Kahire) rota o şehirdeki otelde biter
+function dayEndCity(stops, date) { const t = date && tripDay(date), c = dayCity(stops, date); return t && t.sleep && t.sleep !== c ? t.sleep : null; }
+function routeKm(stops, date) {
+  let km = 0, cur = dayStart(stops, date); stops.forEach(s => { km += haversine(cur, [s.lat, s.lng]); cur = [s.lat, s.lng]; });
+  const end = dayEndCity(stops, date); if (end) km += haversine(cur, CITY[end]);
+  return Math.round(km);
+}
 function planDays() {
   const go = allPlaces().filter(f => isGo(f) && f.lat != null), by = {}, none = [];
   go.forEach(f => { const d = planDate(f.id); if (d) (by[d] = by[d] || []).push(f); else none.push(f); });
@@ -234,17 +254,18 @@ function planDays() {
 }
 function fmtDay(d, opts) { return new Date(d + "T12:00:00").toLocaleDateString("tr-TR", opts || { weekday: "long", day: "numeric", month: "long" }); }
 const DAY_COLORS = ["#84601f", "#1a73e8", "#2e7d4f", "#b3261e", "#7b4fa0", "#00838f", "#ef6c00", "#5d4037"];
-function hotelFor(stops) { return lsGet(stops.length && placeCity(stops[0]) === "iskenderiye" ? "valmeto-hotel-alex" : "valmeto-hotel-cairo", ""); }
-function dayRouteUrl(stops) {
+function hotelFor(stops, date) { return cityHotel(dayCity(stops, date)); }
+function dayRouteUrl(stops, date) {
   if (!stops.length) return "";
-  const pts = stops.map(mapQ), dest = pts.pop(), origin = hotelFor(stops);
+  const pts = stops.map(mapQ), endCity = dayEndCity(stops, date), origin = hotelFor(stops, date);
+  const dest = endCity ? (cityHotel(endCity) || (endCity === "kahire" ? "Cairo, Egypt" : "Alexandria, Egypt")) : pts.pop();
   let u = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(dest)}`;
   if (origin) u += `&origin=${encodeURIComponent(origin)}`;
   if (pts.length) u += `&waypoints=${encodeURIComponent(pts.join("|"))}`;
   return u;
 }
 function planDateInput(f) {
-  return isGo(f) ? `<label class="plandate">📅 Ziyaret günü <input type="date" data-plan="${f.id}" value="${esc(planDate(f.id))}"></label>` : "";
+  return isGo(f) ? `<label class="plandate">📅 Ziyaret günü <input type="date" data-plan="${f.id}" value="${esc(planDate(f.id))}" min="${TRIP[0].date}" max="${TRIP[TRIP.length - 1].date}"></label>` : "";
 }
 document.addEventListener("change", e => {
   const id = e.target.dataset && e.target.dataset.plan; if (!id) return;

@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
   .tabs button { font-weight: 600; }
@@ -25,7 +25,7 @@
   .leg { margin-top: 10px; }
   .leg h3 { margin: 6px 0; font-size: 1rem; }
 </style>
-<script src="sync.js?v=55"></script>
+<script src="sync.js?v=56"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -67,10 +67,10 @@
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=55"></script>
-<script src="musteriler.js?v=55"></script>
-<script src="lojistik.js?v=55"></script>
-<script src="common.js?v=55"></script>
+<script src="data.js?v=56"></script>
+<script src="musteriler.js?v=56"></script>
+<script src="lojistik.js?v=56"></script>
+<script src="common.js?v=56"></script>
 <script>
 const ALEX = [31.2001, 29.9187];
 let mode = lsGet("valmeto-mapmode", "go");
@@ -109,15 +109,17 @@ function drawGo() {
   const pts = [], legs = [];
   days.forEach((d, i) => {
     if (daySel !== "all" && daySel !== d.date) return;
-    const c = DAY_COLORS[i % DAY_COLORS.length], start = dayStart(d.stops), line = [start];
+    const c = DAY_COLORS[i % DAY_COLORS.length], start = dayStart(d.stops, d.date), line = [start];
     d.stops.forEach((f, j) => {
       const mk = L.marker([f.lat, f.lng], { icon: numIcon(j + 1, c) }).bindTooltip(`${fmtDay(d.date, { day: "numeric", month: "short" })} · ${j + 1}. ${f.name}`).bindPopup(() => popup(f)).addTo(layer);
       markers[f.id] = mk; line.push([f.lat, f.lng]); pts.push([f.lat, f.lng]);
     });
+    const endC = dayEndCity(d.stops, d.date); if (endC) line.push(CITY[endC]);
     L.polyline(line, { color: c, weight: 4, opacity: .85, dashArray: "8 6" }).addTo(layer);
-    legs.push(`<div class="leg" style="border-left:4px solid ${c};padding-left:8px"><h3>${fmtDay(d.date)} · ~${routeKm(d.stops)} km</h3>
+    legs.push(`<div class="leg" style="border-left:4px solid ${c};padding-left:8px"><h3>${fmtDay(d.date)} · ~${routeKm(d.stops, d.date)} km</h3>
+      <p class="meta" style="margin:2px 0">🏨 ${esc(hotelFor(d.stops, d.date) || CITY_TR[dayCity(d.stops, d.date)] + " oteli")}${endC ? ` → akşam ${CITY_TR[endC]}` : ""}</p>
       <ol style="margin:4px 0 8px;padding-left:20px">${d.stops.map(f => `<li>${esc(f.name)}</li>`).join("")}</ol>
-      <a class="big-btn" href="${dayRouteUrl(d.stops)}" target="_blank" rel="noopener">🧭 Google Maps rotası</a></div>`);
+      <a class="big-btn" href="${dayRouteUrl(d.stops, d.date)}" target="_blank" rel="noopener">🧭 Google Maps rotası</a></div>`);
   });
   if (daySel === "all" || daySel === "none") none.forEach(f => {
     const mk = L.circleMarker([f.lat, f.lng], { radius: 9, color: "#888", weight: 3, fillColor: "#fff", fillOpacity: 1 }).bindTooltip("Günü seçilmemiş: " + f.name).bindPopup(() => popup(f)).addTo(layer);
