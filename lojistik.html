@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=60">
-<script src="sync.js?v=60"></script>
+<link rel="stylesheet" href="style.css?v=61">
+<script src="sync.js?v=61"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -22,6 +22,57 @@
 </div></header>
 
 <main>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabFirms" class="tab">🚢 Firmalar</button>
+    <button role="tab" id="tabOffers" class="tab">📊 Teklifler</button>
+  </div>
+
+  <section id="offersView" hidden>
+    <div class="filters">
+      <select id="ofSort"><option value="total">Sırala: toplam (ucuz → pahalı)</option><option value="tt">Sırala: süre (hızlı → yavaş)</option></select>
+      <button id="ofXlsx" class="primary">⬇️ Excel indir</button>
+    </div>
+    <p class="meta">Toplam = navlun + THC + konşimento + diğer (Mısır tarafı, USD). Selanik varış masrafları ve kamyon hariç.</p>
+    <div id="ofList"></div>
+    <details class="section form" id="ofFormBox">
+      <summary><b id="ofFormTitle">➕ Yeni teklif ekle</b></summary>
+      <form id="ofForm" autocomplete="off">
+        <div class="row">
+          <label>Firma<input name="firm" required placeholder="ör. EFS"></label>
+          <label>Görüşülen kişi / iletişim<input name="contact" placeholder="ad, e-posta, telefon"></label>
+        </div>
+        <div class="row">
+          <label>Yükleme limanı (POL)<select name="pol"><option>İskenderiye</option><option>El-Dikheila (İskenderiye)</option><option>Dumyat</option><option>Port Said West</option><option>Diğer</option></select></label>
+          <label>Varış limanı (POD)<select name="pod"><option>Selanik</option><option>Draç</option><option>Pire</option><option>Koper</option><option>Diğer</option></select></label>
+        </div>
+        <div class="row">
+          <label>Sefer<select name="route"><option value="">– bilinmiyor –</option><option value="direkt">Direkt (aktarmasız)</option><option value="aktarma">Aktarmalı</option></select></label>
+          <label>Hat / servis<input name="service" placeholder="ör. CMA CGM EGAL, AGE via PIR"></label>
+        </div>
+        <div class="row">
+          <label>Navlun 20' ($)<input name="of" type="number" step="any" inputmode="decimal" required></label>
+          <label>THC 20' ($)<input name="thc" type="number" step="any" inputmode="decimal"></label>
+        </div>
+        <div class="row">
+          <label>Konşimento / evrak ($)<input name="bl" type="number" step="any" inputmode="decimal"></label>
+          <label>Diğer ($)<input name="other" type="number" step="any" inputmode="decimal"></label>
+        </div>
+        <div class="row">
+          <label>Süre (gün)<input name="tt" type="number" inputmode="numeric"></label>
+          <label>Varışta ücretsiz bekleme (gün)<input name="free" type="number" inputmode="numeric"></label>
+        </div>
+        <div class="row">
+          <label>Geçerlilik<input name="valid" placeholder="ör. Aralık sonu"></label>
+          <label>Gemiler / sefer günleri<input name="vessels" placeholder="ör. 10/12, 16/12"></label>
+        </div>
+        <label>Not<textarea name="note" rows="2"></textarea></label>
+        <input type="hidden" name="id">
+        <div class="actions"><button class="big-btn">💾 Kaydet</button><button type="button" class="big-btn ghost" id="ofCancel">Vazgeç</button></div>
+      </form>
+    </details>
+  </section>
+
+  <div id="firmsView">
   <div class="section">
     <h2>🚢 İskenderiye çıkışlı konteyner (FCL 20') – hat ve fiyat bilgisi</h2>
     <div id="lanes"></div>
@@ -59,11 +110,12 @@
   <p class="meta" id="count"></p>
   <div id="list"></div>
   <p class="meta">Hepsi İskenderiye merkezinde (Sultan Hussein Cd., Azarita, Bab Sharq, Raml) – birbirine yürüme mesafesinde. 🚩 işaretlediklerin Harita → Gidilecekler rotasına İskenderiye durağı olarak eklenir.</p>
+  </div>
 </main>
 <footer>Kaynaklar: firmaların resmi siteleri, İskenderiye Denizcilik Odası (acs.org.eg), gümrük platformu ve rehberler (Kasım 2026). “(rehber)” yazan numaraları ilk temasta teyit et.</footer>
 
-<script src="lojistik.js?v=60"></script>
-<script src="common.js?v=60"></script>
+<script src="lojistik.js?v=61"></script>
+<script src="common.js?v=61"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = { skg: "Thessaloniki (Greece)" };
@@ -158,7 +210,88 @@ document.addEventListener("click", async e => {
   catch (err) { alert("Kopyalanamadı; metni basılı tutup kopyala."); }
 });
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText(message()); $("copy").textContent = "Kopyalandı ✓"; } catch (e) { alert("Kopyalanamadı; metni basılı tutup kopyala."); } };
-window.onSyncData = render;
+
+// ---- Navlun teklifleri karşılaştırması (buluta eşitlenir) ----
+const OF_KEY = "valmeto-freight";
+const OF_SEED = [
+  { id: "efs-1", firm: "Egyptian Freight Services (EFS)", contact: "Wael Mahmoud · wael@efsegypt.net · +20 100 002 6245", pol: "İskenderiye", pod: "Selanik", route: "", service: "", of: 625, thc: 220, bl: 30, other: 0, tt: 5, free: "", valid: "Aralık sonu", vessels: "10/12, 16/12, 23/12, 30/12", note: "5 gün → büyük ihtimalle direkt; hattı sor. THC yüksek (hat THC'si $85–125), pazarlık et. Selanik'te ücretsiz bekleme ve varış masrafı yazılmamış.", date: "2026-12-01" },
+  { id: "sssc-1", firm: "SSSC", contact: "operation@sssc-eg.com", pol: "El-Dikheila (İskenderiye)", pod: "Selanik", route: "aktarma", service: "NET2 via Pire", of: 765, thc: 85, bl: 15, other: 0, tt: 15, free: 14, valid: "", vessels: "", note: "Konşimento 400 EGP + telex 400 EGP ≈ $15. 40': navlun $830, THC $145.", date: "2026-12-01" },
+  { id: "sssc-2", firm: "SSSC", contact: "operation@sssc-eg.com", pol: "Dumyat", pod: "Selanik", route: "aktarma", service: "AGE via Pire", of: 665, thc: 90, bl: 15, other: 0, tt: 15, free: 14, valid: "", vessels: "", note: "Dumyat İskenderiye'den ~200 km: fabrikadan kamyon farkını ekle. 40': navlun $830, THC $140.", date: "2026-12-01" }
+];
+function offers() { const v = lsGet(OF_KEY, null); return v && Array.isArray(v.items) ? v.items : null; }
+function saveOffers(items) { lsSet(OF_KEY, { items }); }
+if (!offers()) saveOffers(OF_SEED);
+const num = x => +x || 0;
+const ofTotal = o => num(o.of) + num(o.thc) + num(o.bl) + num(o.other);
+const ROUTE_TR = { direkt: "Direkt", aktarma: "Aktarmalı", "": "Sefer tipi ?" };
+function renderOffers() {
+  const sort = $("ofSort").value;
+  const items = (offers() || []).slice().sort((a, b) => sort === "tt" ? (num(a.tt) || 99) - (num(b.tt) || 99) : ofTotal(a) - ofTotal(b));
+  if (!items.length) { $("ofList").innerHTML = `<div class="section empty">Henüz teklif yok. Aşağıdan ekle.</div>`; return; }
+  const best = Math.min(...items.map(ofTotal)), fastest = Math.min(...items.map(o => num(o.tt) || 99));
+  const kv = (l, x) => x || x === 0 ? `<dt>${l}</dt><dd>${esc(x)}</dd>` : "";
+  $("ofList").innerHTML = '<div class="cmp-grid">' + items.map((o, i) => `<article class="cmpcard${ofTotal(o) === best ? " best" : ""}">
+    <header><span class="rank">${i + 1}</span><div><h3>${esc(o.firm)}</h3><div class="meta">${esc(o.pol)} → ${esc(o.pod)} · ${ROUTE_TR[o.route || ""]}${o.service ? " · " + esc(o.service) : ""}</div></div></header>
+    <div class="price"><b>$${fmtN(ofTotal(o))}</b><span class="pct">${o.tt ? o.tt + " gün" : "süre ?"}${num(o.tt) === fastest && o.tt ? " ⚡" : ""}</span></div>
+    <dl class="kv">${kv("Navlun", "$" + num(o.of))}${kv("THC", o.thc ? "$" + num(o.thc) : "")}${kv("Evrak", o.bl ? "$" + num(o.bl) : "")}${kv("Diğer", o.other ? "$" + num(o.other) : "")}
+    ${kv("Ücretsiz", o.free ? o.free + " gün (varış)" : "")}${kv("Geçerli", o.valid)}${kv("Gemiler", o.vessels)}${kv("İletişim", o.contact)}${kv("Not", o.note)}</dl>
+    <div class="cmp-act"><button type="button" class="btn" data-ofedit="${esc(o.id)}">✏️ Düzenle</button><button type="button" class="btn del" data-ofdel="${esc(o.id)}">🗑️ Sil</button></div>
+  </article>`).join("") + "</div>";
+}
+const fmtN = n => Math.round(n).toLocaleString("tr-TR");
+const ofForm = $("ofForm");
+function resetOfForm() { ofForm.reset(); ofForm.elements.id.value = ""; $("ofFormTitle").textContent = "➕ Yeni teklif ekle"; }
+ofForm.onsubmit = e => {
+  e.preventDefault();
+  const o = Object.fromEntries(new FormData(ofForm).entries());
+  const items = offers() || [];
+  if (o.id) { const k = items.findIndex(x => x.id === o.id); if (k >= 0) items[k] = { ...items[k], ...o }; }
+  else items.push({ ...o, id: "of-" + Date.now(), date: new Date().toISOString().slice(0, 10) });
+  saveOffers(items); resetOfForm(); $("ofFormBox").open = false; renderOffers();
+  $("ofList").scrollIntoView({ behavior: "smooth" });
+};
+$("ofCancel").onclick = () => { resetOfForm(); $("ofFormBox").open = false; };
+$("ofList").addEventListener("click", e => {
+  const ed = e.target.closest("[data-ofedit]"), del = e.target.closest("[data-ofdel]");
+  if (ed) {
+    const o = (offers() || []).find(x => x.id === ed.dataset.ofedit); if (!o) return;
+    Object.entries(o).forEach(([k, v]) => { if (ofForm.elements[k]) ofForm.elements[k].value = v ?? ""; });
+    $("ofFormTitle").textContent = "✏️ Teklifi düzenle: " + o.firm; $("ofFormBox").open = true; $("ofFormBox").scrollIntoView({ behavior: "smooth" });
+  }
+  if (del) {
+    const o = (offers() || []).find(x => x.id === del.dataset.ofdel); if (!o || !confirm(`“${o.firm} – ${o.pol} → ${o.pod}” teklifi silinsin mi?`)) return;
+    saveOffers((offers() || []).filter(x => x.id !== o.id)); renderOffers();
+  }
+});
+$("ofSort").onchange = renderOffers;
+function loadXlsx() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+$("ofXlsx").onclick = async () => {
+  const head = ["Firma", "İletişim", "POL", "POD", "Sefer", "Hat / servis", "Navlun 20' $", "THC $", "Evrak $", "Diğer $", "Toplam $", "Süre (gün)", "Ücretsiz bekleme (gün)", "Geçerlilik", "Gemiler", "Not", "Teklif tarihi"];
+  const rows = (offers() || []).slice().sort((a, b) => ofTotal(a) - ofTotal(b)).map(o => [o.firm, o.contact, o.pol, o.pod, ROUTE_TR[o.route || ""], o.service, num(o.of), num(o.thc), num(o.bl), num(o.other), ofTotal(o), num(o.tt) || "", num(o.free) || "", o.valid, o.vessels, o.note, o.date]);
+  const name = `valmeto-navlun-teklifleri-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  try {
+    await loadXlsx();
+    const ws = XLSX.utils.aoa_to_sheet([head, ...rows]); ws["!cols"] = head.map((h, i) => ({ wch: [28, 34, 18, 10, 10, 18][i] || (i === 15 ? 50 : 12) }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Navlun");
+    const blob = new Blob([XLSX.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const file = new File([blob], name, { type: blob.type });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.maxTouchPoints > 0) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  } catch (e) {
+    const csv = "﻿" + [head, ...rows].map(r => r.map(x => `"${String(x ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name.replace(".xlsx", ".csv"); a.click();
+  }
+};
+function showLjTab(t) {
+  const of = t === "teklifler";
+  $("offersView").hidden = !of; $("firmsView").hidden = of;
+  $("tabOffers").classList.toggle("on", of); $("tabFirms").classList.toggle("on", !of);
+  if (of) renderOffers();
+}
+$("tabFirms").onclick = () => { history.replaceState(null, "", location.pathname); showLjTab(""); };
+$("tabOffers").onclick = () => { history.replaceState(null, "", "#teklifler"); showLjTab("teklifler"); };
+showLjTab(location.hash.slice(1));
+window.onSyncData = () => { render(); if (!$("offersView").hidden) renderOffers(); };
 window.onMailChange = render; window.onGoChange = render; window.onPlanChange = render;
 render();
 </script>
