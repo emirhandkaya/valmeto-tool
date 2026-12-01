@@ -26,7 +26,7 @@ Could you please advise:
 2. If there is no direct service, please quote your best transshipment option to Thessaloniki with the same details.
 3. Which other Balkan ports do you serve directly from Alexandria or Damietta (e.g. Durres, Bar, Koper, Burgas)? A quote for Alexandria → Durres would also be helpful.
 
-I will be in Alexandria on 3–4 December and would be glad to visit your office if convenient.
+I will be in Alexandria soon and, depending on your offer, I would be glad to visit your office to discuss the details.
 
 Thank you in advance for your reply.
 
