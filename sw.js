@@ -1,8 +1,8 @@
 // Çevrimdışı önbellek. Her zaman önce ağdan TAZE dosya istenir (HTTP önbelleği atlanır);
 // ağ yoksa son kaydedilen sürüm kullanılır. Sürüm değişince eski önbellekler silinir.
-const CACHE = "valmeto-v51";
+const CACHE = "valmeto-v52";
 const CORE = ["./", "index.html", "gezi.html", "ziyaret.html", "hesap.html", "arapca.html", "musteriler.html", "harita.html",
-  "style.css?v=51", "common.js?v=51", "sync.js?v=51", "data.js?v=51", "musteriler.js?v=51", "lojistik.js?v=51", "lojistik.html",
+  "style.css?v=52", "common.js?v=52", "sync.js?v=52", "data.js?v=52", "musteriler.js?v=52", "lojistik.js?v=52", "lojistik.html",
   "manifest.webmanifest?v=2", "icon-192-v2.png", "icon-512-v2.png", "icon-maskable-512-v2.png", "apple-touch-icon-v2.png", "favicon-32-v2.png", "logo-header-v2.png",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(new Request(u, { cache: "reload" }))))).then(() => self.skipWaiting())));

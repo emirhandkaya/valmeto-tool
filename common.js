@@ -11,7 +11,7 @@ function waHref(p, text) { return "https://wa.me/" + p.replace(/\(.*?\)/g, "").r
 function mapQ(f) { return f.mapQuery || (f.name.split(" – ")[0].split(" (")[0] + ", " + f.address); }
 // Google Maps'te firma adı + adresle aranır (koordinatlarımız yaklaşık olduğu için)
 function mapsHref(f) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapQ(f)); }
-const METAL_LABEL = { aluminyum: "Alüminyum", bakir: "Bakır", pirinc: "Pirinç" };
+const METAL_LABEL = { aluminyum: "Alüminyum", bakir: "Bakır", pirinc: "Pirinç", plastik: "Kablo compound" };
 const STATUS_LABEL = { "": "Planlanmadı", plan: "Ziyaret planlandı", randevu: "Randevu alındı", gidildi: "Ziyaret edildi", teklif: "Teklif alındı", elendi: "Uygun değil" };
 const TIER_LABEL = { A: "A · Hedef – bakır tel / filmaşin / çubuk", B: "B · Orta – bara, alaşım külçe, profil, döküm", C: "C · Referans – büyük / pahalı" };
 const OURS_LABEL = { evet: "✔ Bizim ürünleri üretiyor", kismen: "◐ Kısmen bizim ürünler", dogrulanamadi: "? Ürünler doğrulanamadı" };

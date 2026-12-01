@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 <style>
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
   .tabs button { font-weight: 600; }
@@ -25,7 +25,7 @@
   .leg { margin-top: 10px; }
   .leg h3 { margin: 6px 0; font-size: 1rem; }
 </style>
-<script src="sync.js?v=51"></script>
+<script src="sync.js?v=52"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -57,6 +57,7 @@
     <span><span class="dot" style="background:#6b7a8f"></span>Alüminyum</span>
     <span><span class="dot" style="background:#c8642f"></span>Bakır</span>
     <span><span class="dot" style="background:#7b4fa0"></span>Bakır + Alüminyum</span>
+    <span><span class="dot" style="background:#2e7d6b"></span>Kablo compound</span>
     <span><span class="dot" style="background:#1a73e8"></span>Lojistik (İskenderiye)</span>
     <span><span class="dot" style="background:#fff;border:3px solid #84601f"></span>🚩 Gidilecek</span>
     <span><span class="dot" style="background:#0f5c8c;border-radius:2px"></span>Potansiyel müşteri</span>
@@ -66,10 +67,10 @@
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data.js?v=51"></script>
-<script src="musteriler.js?v=51"></script>
-<script src="lojistik.js?v=51"></script>
-<script src="common.js?v=51"></script>
+<script src="data.js?v=52"></script>
+<script src="musteriler.js?v=52"></script>
+<script src="lojistik.js?v=52"></script>
+<script src="common.js?v=52"></script>
 <script>
 const ALEX = [31.2001, 29.9187];
 let mode = lsGet("valmeto-mapmode", "go");
@@ -79,6 +80,7 @@ const layer = L.layerGroup().addTo(map);
 const markers = {};
 
 function color(f) {
+  if (f.metal[0] === "plastik") return "#2e7d6b";
   if (f.metal.includes("bakir") && f.metal.includes("aluminyum")) return "#7b4fa0";
   return f.metal[0] === "aluminyum" ? "#6b7a8f" : "#c8642f";
 }
