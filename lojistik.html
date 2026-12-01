@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=61">
-<script src="sync.js?v=61"></script>
+<link rel="stylesheet" href="style.css?v=62">
+<script src="sync.js?v=62"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -114,8 +114,8 @@
 </main>
 <footer>Kaynaklar: firmaların resmi siteleri, İskenderiye Denizcilik Odası (acs.org.eg), gümrük platformu ve rehberler (Kasım 2026). “(rehber)” yazan numaraları ilk temasta teyit et.</footer>
 
-<script src="lojistik.js?v=61"></script>
-<script src="common.js?v=61"></script>
+<script src="lojistik.js?v=62"></script>
+<script src="common.js?v=62"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = { skg: "Thessaloniki (Greece)" };
@@ -216,11 +216,18 @@ const OF_KEY = "valmeto-freight";
 const OF_SEED = [
   { id: "efs-1", firm: "Egyptian Freight Services (EFS)", contact: "Wael Mahmoud · wael@efsegypt.net · +20 100 002 6245", pol: "İskenderiye", pod: "Selanik", route: "", service: "", of: 625, thc: 220, bl: 30, other: 0, tt: 5, free: "", valid: "Aralık sonu", vessels: "10/12, 16/12, 23/12, 30/12", note: "5 gün → büyük ihtimalle direkt; hattı sor. THC yüksek (hat THC'si $85–125), pazarlık et. Selanik'te ücretsiz bekleme ve varış masrafı yazılmamış.", date: "2026-12-01" },
   { id: "sssc-1", firm: "SSSC", contact: "operation@sssc-eg.com", pol: "El-Dikheila (İskenderiye)", pod: "Selanik", route: "aktarma", service: "NET2 via Pire", of: 765, thc: 85, bl: 15, other: 0, tt: 15, free: 14, valid: "", vessels: "", note: "Konşimento 400 EGP + telex 400 EGP ≈ $15. 40': navlun $830, THC $145.", date: "2026-12-01" },
+  { id: "sssc-direct-1", firm: "SSSC (Star Shine Shipping)", contact: "Nada Ahmed (ihracat operasyon müdürü) · operation@sssc-eg.com · cep +20 128 599 1966 · WhatsApp +20 127 526 2258", pol: "İskenderiye", pod: "Selanik", route: "direkt", service: "Direkt", of: 645, thc: 200, bl: 30, other: 0, tt: 5, free: "", valid: "", vessels: "10/12/2026, 16/12/2026", note: "40' HQ: navlun $885, THC $270. EFS ile aynı gemi tarihleri – muhtemelen aynı hat. THC'yi pazarlık et (hat THC'si $85–125). Ücretsiz bekleme ve geçerlilik yazılmamış.", date: "2026-12-01" },
   { id: "sssc-2", firm: "SSSC", contact: "operation@sssc-eg.com", pol: "Dumyat", pod: "Selanik", route: "aktarma", service: "AGE via Pire", of: 665, thc: 90, bl: 15, other: 0, tt: 15, free: 14, valid: "", vessels: "", note: "Dumyat İskenderiye'den ~200 km: fabrikadan kamyon farkını ekle. 40': navlun $830, THC $140.", date: "2026-12-01" }
 ];
-function offers() { const v = lsGet(OF_KEY, null); return v && Array.isArray(v.items) ? v.items : null; }
-function saveOffers(items) { lsSet(OF_KEY, { items }); }
-if (!offers()) saveOffers(OF_SEED);
+function ofStore() { const v = lsGet(OF_KEY, null); return v && Array.isArray(v.items) ? v : null; }
+function offers() { const v = ofStore(); return v ? v.items : null; }
+function saveOffers(items) { const v = ofStore(); lsSet(OF_KEY, { items, seeded: v && v.seeded ? v.seeded : OF_SEED.map(o => o.id) }); }
+// Hazır teklifleri bir kez ekle; kullanıcı silerse geri gelmez
+(function seedOffers() {
+  const v = ofStore() || { items: [], seeded: [] }, seeded = new Set(v.seeded || []); let ch = !ofStore();
+  OF_SEED.forEach(o => { if (seeded.has(o.id)) return; if (!v.items.some(x => x.id === o.id)) v.items.push(o); seeded.add(o.id); ch = true; });
+  if (ch) lsSet(OF_KEY, { items: v.items, seeded: [...seeded] });
+})();
 const num = x => +x || 0;
 const ofTotal = o => num(o.of) + num(o.thc) + num(o.bl) + num(o.other);
 const ROUTE_TR = { direkt: "Direkt", aktarma: "Aktarmalı", "": "Sefer tipi ?" };
