@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=64">
-<script src="sync.js?v=64"></script>
+<link rel="stylesheet" href="style.css?v=65">
+<script src="sync.js?v=65"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -32,7 +32,7 @@
       <select id="ofSort"><option value="total">Sırala: toplam (ucuz → pahalı)</option><option value="tt">Sırala: süre (hızlı → yavaş)</option></select>
       <button id="ofXlsx" class="primary">⬇️ Excel indir</button>
     </div>
-    <p class="meta">Toplam = navlun + THC + konşimento + diğer (Mısır tarafı, USD). Selanik varış masrafları ve kamyon hariç.</p>
+    <p class="meta">Toplam = navlun + THC + konşimento + diğer (limandan limana, USD; FOB alımda THC fabrikadadır). Fabrika teslim (EXW) alımda karttaki kamyon fiyatı eklenir. Selanik sonrası müşteride (CFR).</p>
     <div id="ofList"></div>
     <details class="section form" id="ofFormBox">
       <summary><b id="ofFormTitle">➕ Yeni teklif ekle</b></summary>
@@ -56,6 +56,10 @@
         <div class="row">
           <label>Konşimento / evrak ($)<input name="bl" type="number" step="any" inputmode="decimal"></label>
           <label>Diğer ($)<input name="other" type="number" step="any" inputmode="decimal"></label>
+        </div>
+        <div class="row">
+          <label>Kamyon: İskenderiye fabrikası → liman ($)<input name="truckAlex" type="number" step="any" inputmode="decimal"></label>
+          <label>Kamyon: Kahire / 10th of Ramadan → liman ($)<input name="truckCairo" type="number" step="any" inputmode="decimal"></label>
         </div>
         <div class="row">
           <label>Süre (gün)<input name="tt" type="number" inputmode="numeric"></label>
@@ -114,8 +118,8 @@
 </main>
 <footer>Kaynaklar: firmaların resmi siteleri, İskenderiye Denizcilik Odası (acs.org.eg), gümrük platformu ve rehberler (Kasım 2026). “(rehber)” yazan numaraları ilk temasta teyit et.</footer>
 
-<script src="lojistik.js?v=64"></script>
-<script src="common.js?v=64"></script>
+<script src="lojistik.js?v=65"></script>
+<script src="common.js?v=65"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = { skg: "Thessaloniki (Greece)" };
@@ -214,19 +218,23 @@ $("copy").onclick = async () => { try { await navigator.clipboard.writeText(mess
 // ---- Navlun teklifleri karşılaştırması (buluta eşitlenir) ----
 const OF_KEY = "valmeto-freight";
 const OF_SEED = [
-  { id: "efs-1", firm: "Egyptian Freight Services (EFS)", contact: "Wael Mahmoud · wael@efsegypt.net · +20 100 002 6245", pol: "İskenderiye", pod: "Selanik", route: "", service: "", of: 625, thc: 220, bl: 30, other: 0, tt: 5, free: "", valid: "Aralık sonu", vessels: "10/12, 16/12, 23/12, 30/12", note: "5 gün → büyük ihtimalle direkt; hattı sor. THC yüksek (hat THC'si $85–125), pazarlık et. Selanik'te ücretsiz bekleme ve varış masrafı yazılmamış.", date: "2026-12-01" },
+  { id: "efs-1", firm: "Egyptian Freight Services (EFS)", contact: "Wael Mahmoud · wael@efsegypt.net · +20 100 002 6245", pol: "İskenderiye", pod: "Selanik", route: "", service: "", of: 625, thc: 220, bl: 30, other: 0, truckAlex: 320, truckCairo: 475, tt: 5, free: "", valid: "Aralık sonu", vessels: "10/12, 16/12, 23/12, 30/12", note: "5 gün → büyük ihtimalle direkt; hattı sor. THC yüksek (hat THC'si $85–125), pazarlık et. Selanik'te ücretsiz bekleme ve varış masrafı yazılmamış.", date: "2026-12-01" },
   { id: "sssc-1", firm: "SSSC", contact: "operation@sssc-eg.com", pol: "El-Dikheila (İskenderiye)", pod: "Selanik", route: "aktarma", service: "NET2 via Pire", of: 765, thc: 85, bl: 15, other: 0, tt: 15, free: 14, valid: "", vessels: "", note: "Konşimento 400 EGP + telex 400 EGP ≈ $15. 40': navlun $830, THC $145.", date: "2026-12-01" },
   { id: "sssc-direct-1", firm: "SSSC (Star Shine Shipping)", contact: "Nada Ahmed (ihracat operasyon müdürü) · operation@sssc-eg.com · cep +20 128 599 1966 · WhatsApp +20 127 526 2258", pol: "İskenderiye", pod: "Selanik", route: "direkt", service: "Direkt", of: 645, thc: 200, bl: 30, other: 0, tt: 5, free: "", valid: "", vessels: "10/12/2026, 16/12/2026", note: "40' HQ: navlun $885, THC $270. EFS ile aynı gemi tarihleri – muhtemelen aynı hat. THC'yi pazarlık et (hat THC'si $85–125). Ücretsiz bekleme ve geçerlilik yazılmamış.", date: "2026-12-01" },
   { id: "sssc-2", firm: "SSSC", contact: "operation@sssc-eg.com", pol: "Dumyat", pod: "Selanik", route: "aktarma", service: "AGE via Pire", of: 665, thc: 90, bl: 15, other: 0, tt: 15, free: 14, valid: "", vessels: "", note: "Dumyat İskenderiye'den ~200 km: fabrikadan kamyon farkını ekle. 40': navlun $830, THC $140.", date: "2026-12-01" }
 ];
 function ofStore() { const v = lsGet(OF_KEY, null); return v && Array.isArray(v.items) ? v : null; }
 function offers() { const v = ofStore(); return v ? v.items : null; }
-function saveOffers(items) { const v = ofStore(); lsSet(OF_KEY, { items, seeded: v && v.seeded ? v.seeded : OF_SEED.map(o => o.id) }); }
+function saveOffers(items) { const v = ofStore(); lsSet(OF_KEY, { items, seeded: v && v.seeded ? v.seeded : OF_SEED.map(o => o.id), patched: v && v.patched ? v.patched : [] }); }
+// Mevcut tekliflere sonradan gelen bilgiler (bir kez uygulanır)
+const OF_PATCHES = [{ key: "efs-truck-1", id: "efs-1", set: { truckAlex: 320, truckCairo: 475 } }];
 // Hazır teklifleri bir kez ekle; kullanıcı silerse geri gelmez
 (function seedOffers() {
   const v = ofStore() || { items: [], seeded: [] }, seeded = new Set(v.seeded || []); let ch = !ofStore();
   OF_SEED.forEach(o => { if (seeded.has(o.id)) return; if (!v.items.some(x => x.id === o.id)) v.items.push(o); seeded.add(o.id); ch = true; });
-  if (ch) lsSet(OF_KEY, { items: v.items, seeded: [...seeded] });
+  const patched = new Set(v.patched || []);
+  OF_PATCHES.forEach(pt => { if (patched.has(pt.key)) return; const it = v.items.find(x => x.id === pt.id); if (it) Object.assign(it, pt.set); patched.add(pt.key); ch = true; });
+  if (ch) lsSet(OF_KEY, { items: v.items, seeded: [...seeded], patched: [...patched] });
 })();
 const num = x => +x || 0;
 const ofTotal = o => num(o.of) + num(o.thc) + num(o.bl) + num(o.other);
@@ -241,6 +249,8 @@ function renderOffers() {
     <header><span class="rank">${i + 1}</span><div><h3>${esc(o.firm)}</h3><div class="meta">${esc(o.pol)} → ${esc(o.pod)} · ${ROUTE_TR[o.route || ""]}${o.service ? " · " + esc(o.service) : ""}</div></div></header>
     <div class="price"><b>$${fmtN(ofTotal(o))}</b><span class="pct">${o.tt ? o.tt + " gün" : "süre ?"}${num(o.tt) === fastest && o.tt ? " ⚡" : ""}</span></div>
     <dl class="kv">${kv("Navlun", "$" + num(o.of))}${kv("THC", o.thc ? "$" + num(o.thc) : "")}${kv("Evrak", o.bl ? "$" + num(o.bl) : "")}${kv("Diğer", o.other ? "$" + num(o.other) : "")}
+    ${o.truckAlex || o.truckCairo ? kv("Kamyon → liman", [o.truckAlex && `İskenderiye içi $${num(o.truckAlex)}`, o.truckCairo && `10th of Ramadan / Obour $${num(o.truckCairo)}`].filter(Boolean).join(" · ")) : ""}
+    ${o.truckAlex || o.truckCairo ? kv("Fabrikadan toplam", [o.truckAlex && `İsk. fabrikası $${fmtN(ofTotal(o) + num(o.truckAlex))}`, o.truckCairo && `Kahire fabrikası $${fmtN(ofTotal(o) + num(o.truckCairo))}`].filter(Boolean).join(" · ")) : ""}
     ${kv("Ücretsiz", o.free ? o.free + " gün (varış)" : "")}${kv("Geçerli", o.valid)}${kv("Gemiler", o.vessels)}${kv("İletişim", o.contact)}${kv("Not", o.note)}</dl>
     <div class="cmp-act"><button type="button" class="btn" data-ofedit="${esc(o.id)}">✏️ Düzenle</button><button type="button" class="btn del" data-ofdel="${esc(o.id)}">🗑️ Sil</button></div>
   </article>`).join("") + "</div>";
@@ -273,12 +283,12 @@ $("ofList").addEventListener("click", e => {
 $("ofSort").onchange = renderOffers;
 function loadXlsx() { return window.XLSX ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 $("ofXlsx").onclick = async () => {
-  const head = ["Firma", "İletişim", "POL", "POD", "Sefer", "Hat / servis", "Navlun 20' $", "THC $", "Evrak $", "Diğer $", "Toplam $", "Süre (gün)", "Ücretsiz bekleme (gün)", "Geçerlilik", "Gemiler", "Not", "Teklif tarihi"];
-  const rows = (offers() || []).slice().sort((a, b) => ofTotal(a) - ofTotal(b)).map(o => [o.firm, o.contact, o.pol, o.pod, ROUTE_TR[o.route || ""], o.service, num(o.of), num(o.thc), num(o.bl), num(o.other), ofTotal(o), num(o.tt) || "", num(o.free) || "", o.valid, o.vessels, o.note, o.date]);
+  const head = ["Firma", "İletişim", "POL", "POD", "Sefer", "Hat / servis", "Navlun 20' $", "THC $", "Evrak $", "Diğer $", "Toplam $ (limandan)", "Kamyon İsk. → liman $", "Kamyon Kahire → liman $", "Süre (gün)", "Ücretsiz bekleme (gün)", "Geçerlilik", "Gemiler", "Not", "Teklif tarihi"];
+  const rows = (offers() || []).slice().sort((a, b) => ofTotal(a) - ofTotal(b)).map(o => [o.firm, o.contact, o.pol, o.pod, ROUTE_TR[o.route || ""], o.service, num(o.of), num(o.thc), num(o.bl), num(o.other), ofTotal(o), num(o.truckAlex) || "", num(o.truckCairo) || "", num(o.tt) || "", num(o.free) || "", o.valid, o.vessels, o.note, o.date]);
   const name = `valmeto-navlun-teklifleri-${new Date().toISOString().slice(0, 10)}.xlsx`;
   try {
     await loadXlsx();
-    const ws = XLSX.utils.aoa_to_sheet([head, ...rows]); ws["!cols"] = head.map((h, i) => ({ wch: [28, 34, 18, 10, 10, 18][i] || (i === 15 ? 50 : 12) }));
+    const ws = XLSX.utils.aoa_to_sheet([head, ...rows]); ws["!cols"] = head.map((h, i) => ({ wch: [28, 34, 18, 10, 10, 18][i] || (i === 17 ? 50 : 12) }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Navlun");
     const blob = new Blob([XLSX.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const file = new File([blob], name, { type: blob.type });
