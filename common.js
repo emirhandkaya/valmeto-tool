@@ -34,8 +34,8 @@ function saveRefs(r) { lsSet("valmeto-refs", r); }
 
 // Ortak menü
 const NAV = [
-  ["index.html", "Mısır Üreticileri", "Üreticiler", "🏭"], ["gezi.html", "Gezi Planı", "Gezi", "📅"], ["ziyaret.html", "Ziyaret Formu", "Ziyaret", "📝"],
-  ["hesap.html", "Fiyat Hesabı", "Fiyat", "🧮"], ["arapca.html", "Arapça Kart", "Arapça", "🗣️"], ["lojistik.html", "Lojistik", "Lojistik", "🚢"],
+  ["index.html", "Mısır Üreticileri", "Üreticiler", "🏭"], ["lojistik.html", "Lojistik", "Lojistik", "🚢"], ["gezi.html", "Gezi Planı", "Gezi", "📅"],
+  ["ziyaret.html", "Ziyaret Formu", "Ziyaret", "📝"], ["hesap.html", "Fiyat Hesabı", "Fiyat", "🧮"], ["arapca.html", "Arapça Kart", "Arapça", "🗣️"],
   ["musteriler.html", "Müşteriler", "Müşteriler", "🤝"], ["harita.html", "Harita", "Harita", "🗺️"]
 ];
 function renderNav() {
