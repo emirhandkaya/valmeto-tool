@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=63">
-<script src="sync.js?v=63"></script>
+<link rel="stylesheet" href="style.css?v=64">
+<script src="sync.js?v=64"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -67,7 +67,7 @@
       <label>Konteyner başına ton<input id="tpc" type="number" step="any"></label>
     </div>
     <div class="row">
-      <label>Varış limanından müşteriye ($/t)<input id="last" type="number" step="any"></label>
+      <label>Varış limanından müşteriye ($/t) – CFR Selanik'te 0<input id="last" type="number" step="any"></label>
       <label>Sigorta (% mal bedeli)<input id="ins" type="number" step="any"></label>
     </div>
     <div class="row">
@@ -98,16 +98,17 @@
 </main>
 <footer>Bu hesap karar desteği içindir; kesin maliyet için nakliyeci ve gümrük müşaviri teklifi al.</footer>
 
-<script src="data.js?v=63"></script>
-<script src="common.js?v=63"></script>
+<script src="data.js?v=64"></script>
+<script src="common.js?v=64"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = {
-  sel: { truck: 25, port: 30, sea: 1500, tpc: 24, last: 80, duty: 0 },
+  sel: { truck: 25, port: 20, sea: 650, tpc: 20, last: 0, duty: 0 },  // CFR Selanik: Selanik sonrası müşteride
   ist: { truck: 25, port: 30, sea: 1200, tpc: 24, last: 20, duty: 0 }
 };
 const saved = lsGet("valmeto-calc", {});
 if (saved.dest && !DEST[saved.dest]) { delete saved.dest; ["sea", "last"].forEach(k => delete saved[k]); }  // eski Mersin/Kosova seçimi
+if ((saved.dest || "sel") === "sel" && +saved.sea === 1500 && +saved.last === 80) ["sea", "last", "port", "tpc"].forEach(k => delete saved[k]);  // eski Selanik varsayılanları → teklif rakamları
 let R = refs();
 $("cu").value = R.cu; $("al").value = R.al; $("fx").value = R.fx;
 const fields = ["m", "dest", "buy", "buyU", "truck", "port", "sea", "tpc", "last", "ins", "duty", "other", "sellPct", "qty", "qm", "qegp"];
