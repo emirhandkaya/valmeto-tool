@@ -14,6 +14,24 @@ window.LOGISTICS = [
     routes: "Selanik: doğrudan, haftalık",
     note: "Selanik için en net seçenek. Rezervasyon genelde bir forwarder üzerinden yapılır; doğrudan da fiyat isteyebilirsin." },
   { id: "lj-arkas", type: "hat", region: "iskenderiye", official: true, star: true,
+    mail: {
+      subject: "Freight quotation request – Alexandria to Thessaloniki, 20' DV (copper wire rod)",
+      body: `Dear Arkas Egypt team,
+
+We are Valmeto Domestic and Foreign Trade Ltd. (Valmeto İç ve Dış Ticaret Limited Şirketi), a trading company based in Türkiye. We are planning regular container shipments of copper wire rod from Egypt to our customers in Kosovo and North Macedonia, via the port of Thessaloniki.
+
+Could you please advise:
+
+1. Do you have a direct service (without transshipment) from Alexandria to Thessaloniki? If yes, please quote for 20' DV: ocean freight, THC at Alexandria, B/L fees, transit time, sailing frequency and free time at destination.
+2. If there is no direct service, please quote your best transshipment option to Thessaloniki with the same details.
+3. Which other Balkan ports do you serve directly from Alexandria or Damietta (e.g. Durres, Bar, Koper, Burgas)? A quote for Alexandria → Durres would also be helpful.
+
+I will be in Alexandria on 3–4 December and would be glad to visit your office if convenient.
+
+Thank you in advance for your reply.
+
+Best regards,`
+    },
     name: "Arkas Egypt (Türk Arkas grubu)", lat: 31.2015, lng: 29.9005,
     address: "3 Youssef Addah St., El Messalah, Raml İstasyonu, Alexandria",
     mapQuery: "Arkas Egypt, 3 Youssef Addah Street, Raml Station, Alexandria",

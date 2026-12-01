@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Valmeto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=58">
-<script src="sync.js?v=58"></script>
+<link rel="stylesheet" href="style.css?v=59">
+<script src="sync.js?v=59"></script>
 </head>
 <body>
 <header class="top"><div class="inner">
@@ -62,8 +62,8 @@
 </main>
 <footer>Kaynaklar: firmaların resmi siteleri, İskenderiye Denizcilik Odası (acs.org.eg), gümrük platformu ve rehberler (Kasım 2026). “(rehber)” yazan numaraları ilk temasta teyit et.</footer>
 
-<script src="lojistik.js?v=58"></script>
-<script src="common.js?v=58"></script>
+<script src="lojistik.js?v=59"></script>
+<script src="common.js?v=59"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEST = { skg: "Thessaloniki (Greece)" };
@@ -126,8 +126,10 @@ function render() {
   const card = f => {
     const ck = esc(contactKey(f));
     const phones = f.phones.map(p => `📞 <a data-call="${ck}" href="${telHref(p)}">${esc(p)}</a>` + ((isMobile(p) || /WhatsApp/i.test(p)) ? ` · <a data-wa="${ck}" href="${waHref(p, waMessages(f)[0].text)}" target="_blank" rel="noopener">💬 WhatsApp'ta yaz (1. mesaj hazır)</a>` : "")).join("<br>");
-    const subj = encodeURIComponent("Sea freight quotation – FCL 20' Alexandria to Thessaloniki");
-    const mails = f.emails.map(e => `✉️ ${esc(e)} · <a data-send="${ck}" href="ms-outlook://compose?to=${encodeURIComponent(e)}&subject=${subj}&body=${encodeURIComponent(msg)}">📧 Outlook</a> · <a data-send="${ck}" href="https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(e)}&subject=${subj}&body=${encodeURIComponent(msg)}" target="_blank" rel="noopener">🌐 Outlook Web</a>`).join("<br>");
+    // Firmaya özel e-posta varsa (ör. Arkas) onu, yoksa genel teklif metnini kullan
+    const subj = encodeURIComponent(f.mail ? f.mail.subject : "Sea freight quotation – FCL 20' Alexandria to Thessaloniki");
+    const body = encodeURIComponent(f.mail ? f.mail.body : msg);
+    const mails = f.emails.map(e => `✉️ ${esc(e)} · <a data-send="${ck}" href="ms-outlook://compose?to=${encodeURIComponent(e)}&subject=${subj}&body=${body}">📧 Outlook${f.mail ? " (özel e-posta hazır)" : ""}</a> · <a data-send="${ck}" href="https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(e)}&subject=${subj}&body=${body}" target="_blank" rel="noopener">🌐 Outlook Web</a>`).join("<br>");
     return `<article class="card">
       <h2>${f.star ? "★ " : ""}${esc(f.name)}</h2>
       ${goToggle(f)}${planDateInput(f)}
