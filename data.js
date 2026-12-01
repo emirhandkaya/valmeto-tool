@@ -288,7 +288,7 @@ window.FACTORIES = [
     day: 2,
     order: 6,
     official: true,
-    ours: "evet",
+    ours: "kismen",
     source: "hurda",
     active: "Site yayında (2026 hurda fiyat sayfası var); Yellow Pages kaydı mevcut.",
     contact: "",
@@ -305,7 +305,7 @@ window.FACTORIES = [
     website: "https://unitedmetals.com.eg/en/",
     productsSource: "https://unitedmetals.com.eg/%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA/",
     products: ["Alüminyum alaşım külçe (ADC12 vb.)", "Bakır alaşımları (pirinç/bronz)", "Bakır çubuk (bar) imalatı", "Hizmet: pres döküm, alaşım testi, kalıp tasarımı"],
-    oursNote: "Sitesine göre alüminyum alaşım külçe, bakır alaşımları ve bakır çubuk üretiyor. 2007, ISO 9001, indüksiyon ergitme. Elsewedy'nin UMC'si DEĞİL.",
+    oursNote: "Filmaşin ve tel YOK: sitesine göre alüminyum alaşım külçe, pirinç/bronz ve bakır çubuk (bar) üretiyor. 2007, ISO 9001, indüksiyon ergitme. Elsewedy'nin UMC'si DEĞİL.",
     notes: "Telefon bulunamadı – sitedeki formdan veya kapıdan. Wadi El Nile ve Sabaek ile aynı gün.",
     verifyNote: "Resmi site açılıp okundu: telefon 01112880008, WhatsApp düğmesi +20 107 025 0015'e gidiyor, e-postalar info@unitedmetalseg.com ve arwa@gest.com.eg. Adres Area A6, Plot 5, 10th of Ramadan.",
     checked: "25.11.2026 (site açıldı)"
