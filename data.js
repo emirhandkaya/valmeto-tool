@@ -434,10 +434,10 @@ window.FACTORIES = [
     emails: ["info@eurometal.com.eg"],
     website: "https://eurometal.com.eg/",
     productsSource: "https://eurometal.com.eg/",
-    products: ["Alüminyum külçe (ingot)", "Tek sevkiyatta 150 tona kadar"],
-    oursNote: "Sitesine göre alüminyum külçe üreticisi/tüccarı. Alüminyum filmaşin veya tel yapıp yapmadığını ve kaynağını (hurda / birincil) sor.",
+    products: ["Alüminyum profil (ekstrüzyon)", "Alüminyum külçe (sitesine göre; tek sevkiyatta 150 tona kadar)"],
+    oursNote: "Alüminyum profil üreticisi; filmaşin/tel yok. Ziyaret edilecek: alüminyum külçe ve hammadde (hurda / birincil) kaynağını, filmaşin/tel yapan tanıdıklarını sor.",
     notes: "Ziyaret edilecek. Telefon sitede yok – e-postayla veya kapıdan randevu.",
-    verifyNote: "Bilgiler resmi sitenin arama özetinden; site bu ortamdan açılamadı. Benzer adlı Eurotal (profil, El Obour), Euro Egypt Metals (Abu Zaabal) ve Euro Metals (6th of October, hurda) farklı firmalar.",
+    verifyNote: "Profil üretimi kullanıcı tarafından teyit edildi (01.12.2026). Adres ve e-posta resmi sitenin arama özetinden. Benzer adlı Eurotal (El Obour), Euro Egypt Metals (Abu Zaabal) ve Euro Metals (6th of October, hurda) farklı firmalar.",
     checked: "01.12.2026"
   },
   {
