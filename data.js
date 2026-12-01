@@ -328,12 +328,12 @@ window.FACTORIES = [
     approxOnly: true,
     phones: ["+20 2 2703 4321 (resmi site)"],
     emails: [],
-    website: "http://www.hitech.com.eg/",
-    productsSource: "http://www.hitech.com.eg/",
+    website: "https://www.facebook.com/p/HiTech-Casting-Co-100057398862502/",
+    productsSource: "https://www.scrapmonster.com/company/hitech-casting-for-metal-industries/67895",
     products: ["İkincil alüminyum alaşım külçe (alüminyum hurdasından) – pres döküm ve dökümhane alaşımları", "Alüminyum döküm parçalar"],
     oursNote: "Sitesine göre hurdadan alüminyum alaşım külçe üretiyor – alüminyum külçe bizim alanımızda (kablo filmaşini değil).",
     notes: "Helwan yolu üstü.",
-    verifyNote: "hitech.com.eg sadece güvensiz (http) bağlantıyla yayında olduğu için bu ortamdan açılamadı. Adres ve telefon, arama kaydı ve 2025 sevkiyat kaydında aynı. Aynı bölgedeki 'Hitech Egypt' (petrol servis) ile karıştırma.",
+    verifyNote: "Web sitesi yok: hitech.com.eg alan adı artık çalışmıyor (01.12.2026). Bağlantı Facebook sayfasına çevrildi; ürün bilgisi ScrapMonster rehberinden. Adres ve telefon, arama kaydı ve 2025 sevkiyat kaydında aynı. Aynı bölgedeki 'Hitech Egypt' (petrol servis) ile karıştırma.",
     checked: "25.11.2026"
   },
   {
@@ -355,12 +355,12 @@ window.FACTORIES = [
     approxOnly: true,
     phones: ["+20 100 062 4615 (rehber, cep)", "+20 105 050 4949 (rehber, cep)", "+20 2 3824 3014 (fabrika)", "+20 2 3824 3013 (fabrika)"],
     emails: ["info@misrcopper.co"],
-    website: "http://misrcopper.co/",
-    productsSource: "http://misrcopper.co/ar/products-continuous-casting/",
+    website: "",
+    productsSource: "",
     products: ["Bronz ve bakır alaşımı çubuk, profil, boru (dolu/içi boş; yuvarlak, kare, altıgen)", "Santrifüj döküm ürünleri (burç vb.)", "Saf bakır, pirinç, bronz, alüminyum bronz, nikel gümüş alaşımları", "Bakır baralar (rehber)"],
     oursNote: "Sitesine göre bronz/pirinç/bakır alaşım döküm çubuk ve profil üretiyor; elektrik teli/filmaşin yok. Pirinç tarafı bizim alanımızda.",
     notes: "Çarşamba sabahı.",
-    verifyNote: "misrcopper.co 25.11.2026'da açılmadı (sunucu 500 hatası). Cep numaraları iki ayrı rehberde aynı; gitmeden ara.",
+    verifyNote: "Web sitesi yok: misrcopper.co alan adı artık çalışmıyor (01.12.2026); e-posta adresi de büyük ihtimalle geçersiz. Cep numaraları iki ayrı rehberde aynı; gitmeden ara.",
     checked: "25.11.2026 (site açılmadı)"
   },
   {
